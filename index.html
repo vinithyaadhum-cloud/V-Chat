@@ -1425,6 +1425,9 @@
           </div>
         </div>
         <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
+          <button id="clearMyChatBtn" class="icon-btn" title="Clear chat for me" onclick="userClearMyChat()" style="color:var(--text-muted);">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
           <button id="disconnectPeerBtn" class="icon-btn" title="Remove connection" onclick="removeConnection()" style="color:#fda4af;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
           </button>
@@ -1855,26 +1858,39 @@
             </div>
           </form>
 
+          <!-- Sent Announcements (Admin Delete for Everyone) -->
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
+            <div style="font-weight:600;font-size:14px;">Sent Announcements</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Time</th><th>Target</th><th>Message</th><th>Action</th></tr>
+                </thead>
+                <tbody id="adminAnnouncementsTable"></tbody>
+              </table>
+            </div>
+          </div>
+
           <!-- Blocked Words -->
           <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
-            <div style="font-weight:600;font-size:14px;">Blocked Words / Auto-Moderation</div>
+            <div style="font-weight:600;font-size:14px;">Blocked Keywords (Auto-Moderation)</div>
             <form onsubmit="addBlockedWords(event)" style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input id="blockedWordInput" type="text" class="glass-input" style="flex:1;min-width:220px;" placeholder="Add word(s) separated by commas" required />
-              <button type="submit" class="btn-primary">Add Word</button>
+              <input id="blockedWordInput" type="text" class="glass-input" style="flex:1;min-width:200px;" placeholder="Add words separated by commas (e.g. spam, scam)" />
+              <button type="submit" class="btn-primary">Add Words</button>
             </form>
             <div id="blockedWordsList" class="tag-list"></div>
           </div>
         </div>
 
-        <!-- 7. LOGIN AUDIT & ACTIVITY FEED TAB -->
+        <!-- 7. AUDIT & ACTIVITY TAB -->
         <div id="atab-audit" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
             <div style="display:flex;gap:6px;">
-              <button class="pill active" id="auditBtnLogin" onclick="setAuditView('login')">Login Audit</button>
-              <button class="pill" id="auditBtnAll" onclick="setAuditView('all')">Full Activity Feed</button>
+              <button id="auditBtnLogin" class="pill active" onclick="setAuditView('login')">Login / Security</button>
+              <button id="auditBtnAll" class="pill" onclick="setAuditView('all')">All Activity</button>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <input id="logSearchInput" type="text" class="glass-input" style="width:220px;padding:7px 11px;" placeholder="Filter..." oninput="renderAuditTable()" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="logSearchInput" type="text" class="glass-input" style="max-width:240px;" placeholder="Filter logs..." oninput="renderAuditTable()" />
               <button class="btn-ghost" onclick="exportLogs('json')">Export JSON</button>
               <button class="btn-ghost" onclick="exportLogs('csv')">Export CSV</button>
             </div>
@@ -1889,61 +1905,55 @@
           </div>
         </div>
 
-        <!-- 8. SETTINGS, LOGO & BACKUP TAB -->
-        <div id="atab-settings" class="hidden" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));gap:16px;align-items:stretch;width:100%;">
-          <!-- Circular Brand Logo -->
+        <!-- 8. SETTINGS & BACKUP TAB -->
+        <div id="atab-settings" class="hidden" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:stretch;">
+          <!-- Brand Logo -->
           <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
-            <label class="field-label">Brand Logo (Circular)</label>
-            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:auto 0;">
+            <div class="field-label">Brand Logo (Circular)</div>
+            <div style="display:flex;align-items:center;gap:14px;">
               <div id="adminLogoPreview" class="logo-preview-circle">V</div>
-              <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px;">
-                <label class="btn-primary" style="text-align:center;cursor:pointer;display:inline-block;">
+              <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
+                <label class="btn-primary" style="text-align:center;cursor:pointer;">
                   Upload Logo from PC
-                  <input id="adminLogoInput" type="file" accept="image/*" class="hidden" onchange="handleBrandLogoUpload(event)" />
+                  <input type="file" accept="image/*" class="hidden" onchange="uploadBrandLogo(event)" />
                 </label>
                 <button type="button" class="btn-ghost" onclick="resetBrandLogo()">Reset to Default</button>
-                <div style="font-size:11px;color:var(--text-muted);">Auto center-cropped to 256×256 PNG circle.</div>
               </div>
             </div>
+            <div style="font-size:11.5px;color:var(--text-muted);">Auto center-cropped to 256×256 PNG circle.</div>
           </div>
 
-          <!-- Access Controls (Grouped Toggles) -->
-          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;">
-            <label class="field-label">System Controls</label>
-            <label class="toggle-row" style="cursor:pointer;">
+          <!-- System Controls -->
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;justify-content:center;">
+            <div class="field-label">System Controls</div>
+            <label class="toggle-row">
               <span>Maintenance Mode (block non-admin users)</span>
               <input id="adminMaintenance" type="checkbox" onchange="toggleMaintenance(this.checked)" />
             </label>
-            <label class="toggle-row" style="cursor:pointer;">
+            <label class="toggle-row">
               <span>Allow users to customize theme</span>
               <input id="adminAllowCust" type="checkbox" onchange="toggleAllowCustomize(this.checked)" />
             </label>
           </div>
 
           <!-- Full Backup & Restore -->
-          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
-            <label class="field-label">Full Backup &amp; Restore (JSON)</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-primary" style="flex:1;" onclick="downloadFullBackup()">Download Backup</button>
-              <label class="btn-ghost" style="cursor:pointer;flex:1;text-align:center;">
-                Restore JSON
-                <input id="restoreBackupInput" type="file" accept="application/json" class="hidden" onchange="restoreFullBackup(event)" />
-              </label>
-            </div>
-            <div style="font-size:11.5px;color:var(--text-muted);">Saves users, invites, messages, announcements, blocked words, logs, logo &amp; settings.</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;margin-top:auto;border-top:1px solid var(--glass-border);">
-              <button class="btn-ghost" style="flex:1;" onclick="clearAdminLogs()">Clear Logs</button>
-              <button class="btn-danger" style="flex:1;" onclick="confirmWipeAll()">Wipe All Data</button>
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;">
+            <div class="field-label">Full Backup & Restore</div>
+            <button type="button" class="btn-primary" onclick="downloadFullBackup()">Download Backup (JSON)</button>
+            <label class="btn-ghost" style="text-align:center;cursor:pointer;">
+              Restore Backup (JSON)
+              <input type="file" accept="application/json" class="hidden" onchange="restoreFullBackup(event)" />
+            </label>
+            <div style="display:flex;gap:8px;margin-top:auto;padding-top:6px;">
+              <button type="button" class="btn-warn" style="flex:1;" onclick="clearAdminLogs()">Clear Logs</button>
+              <button type="button" class="btn-danger" style="flex:1;" onclick="confirmWipeAll()">Wipe All Data</button>
             </div>
           </div>
 
-          <!-- Per-User Individual Chat Wallpaper (Admin Only) -->
-          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
-            <label class="field-label">Per-User Chat Wallpaper (Admin Only)</label>
-            <div class="field-group">
-              <label class="field-label" for="adminWpUser">Select User ID</label>
-              <select id="adminWpUser" class="glass-input" onchange="syncAdminWpUI()"></select>
-            </div>
+          <!-- Per-User Chat Wallpaper -->
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;">
+            <div class="field-label">Per-User Chat Wallpaper (Admin Only)</div>
+            <select id="adminWpUser" class="glass-input" onchange="syncAdminWpUI()"></select>
             <div class="theme-grid">
               <button type="button" class="theme-chip" onclick="adminSetUserWallpaper('doodle')">Classic Doodle</button>
               <button type="button" class="theme-chip" onclick="adminSetUserWallpaper('none')">Clear Glass</button>
@@ -1952,134 +1962,94 @@
               <button type="button" class="theme-chip" onclick="adminSetUserWallpaper('solid1')">Deep Slate</button>
               <button type="button" class="theme-chip" onclick="adminSetUserWallpaper('solid2')">Warm Charcoal</button>
             </div>
+            <label class="btn-ghost" style="text-align:center;cursor:pointer;">
+              Upload Custom Image
+              <input type="file" accept="image/*" class="hidden" onchange="adminUploadUserWallpaper(event)" />
+            </label>
             <div class="field-group">
-              <label class="field-label">Upload Custom Wallpaper Image</label>
-              <input id="adminWpFile" type="file" accept="image/*" class="glass-input" onchange="adminUploadUserWallpaper(event)" />
-            </div>
-            <div class="field-group">
-              <label class="field-label">Wallpaper Dim (<span id="adminWpDimVal">0</span>%)</label>
+              <label class="field-label">Dim (<span id="adminWpDimVal">0</span>%)</label>
               <input id="adminWpDim" type="range" min="0" max="75" value="0" oninput="adminSetUserWallpaperDim(Number(this.value))" />
             </div>
-            <button type="button" class="btn-ghost" onclick="adminResetUserWallpaper()">Reset User Wallpaper</button>
+            <button type="button" class="btn-danger" onclick="adminResetUserWallpaper()">Reset User Wallpaper</button>
           </div>
 
-          <!-- Change Admin Passcode -->
-          <form class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;" onsubmit="changeAdminPasscode(event)">
-            <label class="field-label">Change Owner Passcode</label>
+          <!-- Change Owner Passcode -->
+          <form class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;" onsubmit="changeAdminPasscode(event)">
+            <div class="field-label">Change Owner Passcode</div>
             <input id="adminCurrPass" type="password" class="glass-input" placeholder="Current passcode" required />
             <input id="adminNewPass" type="password" class="glass-input" placeholder="New passcode (min 4 chars)" required />
             <button type="submit" class="btn-primary" style="margin-top:auto;">Update Passcode</button>
           </form>
 
-          <!-- Recovery Email & Backup Recovery Code -->
-          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
-            <label class="field-label">Owner Recovery Settings</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input id="adminRecEmailInput" type="email" class="glass-input" style="flex:1;min-width:180px;" placeholder="owner@example.com" />
-              <button class="btn-ghost" onclick="updateRecoveryEmail()">Save Email</button>
+          <!-- Owner Recovery Settings -->
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;">
+            <div class="field-label">Owner Recovery Settings</div>
+            <div style="display:flex;gap:8px;">
+              <input id="adminRecEmailInput" type="email" class="glass-input" placeholder="owner@example.com" />
+              <button type="button" class="btn-ghost" onclick="updateRecoveryEmail()">Save Email</button>
             </div>
             <div class="code-box" style="margin-top:auto;">
-              <span id="adminRecCodeDisplay">VCH-0000-0000</span>
-              <div style="display:flex;gap:6px;">
-                <button class="btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="copyText(adminCfg.recoveryCode,'Recovery code copied')">Copy</button>
-                <button class="btn-warn" style="padding:4px 8px;font-size:11px;" onclick="regenerateRecoveryCode()">Regenerate</button>
+              <span id="adminRecCodeDisplay" style="font-size:13px;">NOT SET</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="copyText(document.getElementById('adminRecCodeDisplay').textContent,'Backup code copied')">Copy</button>
+                <button type="button" class="btn-warn" style="padding:4px 8px;font-size:11px;" onclick="regenerateRecoveryCode()">Regenerate</button>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Sticky Admin Save & Apply Footer -->
+      <!-- Sticky Admin Save Footer -->
       <div class="admin-footer">
-        <span id="adminDirtyNotice" style="font-size:12px;color:var(--text-muted);">Click to save and apply all Admin Panel changes across V-Chat.</span>
-        <button type="button" class="btn-primary glow-track" onclick="applyAllAdminChanges()">Save &amp; Apply Changes</button>
+        <span style="font-size:12.5px;color:var(--text-muted);">Click to save and apply all Admin Panel changes across V-Chat.</span>
+        <button type="button" class="btn-primary" onclick="applyAllAdminChanges()">Save & Apply Changes</button>
       </div>
     </div>
   </div>
 
-  <!-- Custom In-App Confirmation Modal (no native confirm/alert) -->
-  <div id="confirmModal" class="modal-backdrop hidden">
-    <div class="modal-card glass-strong" style="max-width:360px;">
-      <h3 id="confirmTitle" style="font-size:16px;font-weight:700;">Confirm Action</h3>
+  <!-- Custom Confirm Modal (no native alert/confirm) -->
+  <div id="confirmModal" class="modal-backdrop hidden" style="z-index:85;">
+    <div class="modal-card glass-strong" style="max-width:380px;">
+      <h3 id="confirmTitle" style="font-size:16px;font-weight:700;">Confirm</h3>
       <p id="confirmDesc" style="font-size:13px;color:var(--text-muted);line-height:1.45;"></p>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
-        <button class="btn-ghost" onclick="closeConfirmModal()">Cancel</button>
-        <button id="confirmOkBtn" class="btn-danger">Confirm</button>
+        <button type="button" class="btn-ghost" onclick="closeConfirmModal()">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmOkBtn">Confirm</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
+  <!-- Toast Box -->
   <div id="toastBox" class="glass-strong hidden"></div>
 
   <script>
     /* =====================================================================
-       STORAGE & STATE (FRESH v7 PREFIX — ZERO SAMPLE DATA)
+       STORAGE, STATE & CORE HELPERS
        ===================================================================== */
     const K_ADMIN    = 'vchat_v7_admin';
     const K_USERS    = 'vchat_v7_users';
     const K_INVITES  = 'vchat_v7_invites';
-    const K_MSGS     = 'vchat_v7_messages';
-    const K_ANN      = 'vchat_v7_announcements';
-    const K_BLOCKED  = 'vchat_v7_blocked_words';
+    const K_MSGS     = 'vchat_v7_msgs';
+    const K_ANN      = 'vchat_v7_ann';
+    const K_BLOCKED  = 'vchat_v7_blocked';
     const K_LOGS     = 'vchat_v7_logs';
     const K_PREFS    = 'vchat_v7_prefs';
-    const K_LOGO     = 'vchat_v7_brand_logo';
-    const K_SESSIONS = 'vchat_v7_sessions'; // { [userId]: sessionToken }
+    const K_LOGO     = 'vchat_v7_logo';
+    const K_SESSIONS = 'vchat_v7_sessions';
+    const SYS_ID     = '__SYSTEM__';
 
-    /* =====================================================================
-       FIREBASE FIRESTORE REAL-TIME CONFIG (v-chat-f7e9a)
-       ===================================================================== */
-    const firebaseConfig = {
-      apiKey: "AIzaSyCWFXA2b93JxxYlhp5IVQ-Q4lAUohheDco",
-      authDomain: "v-chat-f7e9a.firebaseapp.com",
-      projectId: "v-chat-f7e9a",
-      storageBucket: "v-chat-f7e9a.firebasestorage.app",
-      messagingSenderId: "972229365810",
-      appId: "1:972229365810:web:dc7de72a8a3e97bfd7ec2b",
-      measurementId: "G-YZMRBCHZVC"
-    };
-
-    let fbDb = null;
-    let fbSyncTimer = null;
-    let fbRemoteApplying = false;
-    const FB_CLIENT_ID = 'c_' + Math.random().toString(36).slice(2, 10);
-
-    try {
-      if (window.firebase) {
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        fbDb = firebase.firestore();
-      }
-    } catch (err) {
-      console.warn('Firebase init skipped:', err);
-    }
-
-    const SYS_ID = '__SYSTEM__';
     const LOGIN_EVENTS = new Set([
-      'LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT',
-      'BLOCKED_MAINTENANCE', 'BLOCKED_SUSPENDED', 'BLOCKED_EXPIRED', 'FORCE_LOGOUT'
+      'LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT', 'FORCE_LOGOUT',
+      'BLOCKED_MAINTENANCE', 'BLOCKED_SUSPENDED', 'BLOCKED_EXPIRED',
+      'PANEL_OPEN', 'PASSCODE_CHANGED', 'PASSCODE_RECOVERED', 'RECOVERY_EMAIL', 'RECOVERY_CODE'
     ]);
-    const DEFAULT_ADMIN = {
-      passcode: '',
-      recoveryEmail: '',
-      recoveryCode: '',
-      maintenance: false,
-      allowCustomize: true
-    };
+
+    const DEFAULT_ADMIN = { passcode: '', recoveryEmail: '', recoveryCode: '', maintenance: false, allowCustomize: true };
     const DEFAULT_PREFS = {
-      theme: 'dark',
-      accent: '#10b981',
-      blur: 20,
-      bubbleOpacity: 0.92,
-      wallpaper: 'doodle',
-      wallpaperCustom: '',
-      wallpaperDim: 0,
-      radius: 16,
-      fontSize: 14,
-      bubbleOut: '',
-      bubbleIn: '',
-      readReceipts: true,
-      enterToSend: true
+      theme: 'dark', accent: '#10b981', blur: 20, bubbleOpacity: 0.92,
+      wallpaper: 'doodle', wallpaperCustom: '', wallpaperDim: 0,
+      radius: 16, fontSize: 14, bubbleOut: '', bubbleIn: '',
+      readReceipts: true, enterToSend: true
     };
     const DOODLE_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.06)' stroke-width='1.5'%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Cpath d='M70 15l10 15H60z'/%3E%3Crect x='25' y='75' width='16' height='16' rx='4'/%3E%3Cpath d='M80 78c6-8 16-2 10 8l-10 8-10-8c-6-10 4-16 10-8z'/%3E%3C/g%3E%3C/svg%3E")`;
 
@@ -2087,16 +2057,14 @@
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
+      } catch { return fallback; }
     }
 
     let adminCfg      = loadJSON(K_ADMIN, { ...DEFAULT_ADMIN });
     let users         = loadJSON(K_USERS, []);
     let invites       = loadJSON(K_INVITES, []);
     let messages      = loadJSON(K_MSGS, []);
-    let announcements = loadJSON(K_ANN, []); // { id, to: 'ALL'|userId, text, time, readBy: [] }
+    let announcements = loadJSON(K_ANN, []);
     let blockedWords  = loadJSON(K_BLOCKED, []);
     let logs          = loadJSON(K_LOGS, []);
     let allPrefs      = loadJSON(K_PREFS, {});
@@ -2107,187 +2075,56 @@
     let currentSessionToken = null;
     let activePeerId = null;
     let currentFilter = 'all';
+    let currentAuditView = 'login';
     let replyToMsg = null;
     let pendingImage = null;
-    let revealedPins = {};
-    let currentAuditView = 'login';
+    let pendingBroadcastImage = null;
     let tempSetupCode = '';
-    let confirmCallback = null;
+    let revealedPins = {};
     let adminDirty = false;
     let adminSnapshot = null;
-    let pendingBroadcastImage = null;
-
-    function markAdminDirty() {
-      adminDirty = true;
-      const notice = document.getElementById('adminDirtyNotice');
-      if (notice) {
-        notice.textContent = '⚠ You have unsaved changes. Click "Save & Apply Changes" to apply them.';
-        notice.style.color = '#fcd34d';
-      }
-    }
-
-    function clearAdminDirty() {
-      adminDirty = false;
-      const notice = document.getElementById('adminDirtyNotice');
-      if (notice) {
-        notice.textContent = 'Click to save and apply all Admin Panel changes across V-Chat.';
-        notice.style.color = 'var(--text-muted)';
-      }
-    }
-
-    function captureAdminSnapshot() {
-      adminSnapshot = JSON.stringify({ adminCfg, allPrefs, brandLogo });
-      clearAdminDirty();
-    }
-
-    function restoreAdminSnapshot() {
-      if (!adminSnapshot) return;
-      try {
-        const snap = JSON.parse(adminSnapshot);
-        adminCfg = snap.adminCfg || adminCfg;
-        allPrefs = snap.allPrefs || allPrefs;
-        brandLogo = snap.brandLogo || '';
-        persist();
-        applyBrandLogo();
-        updateMaintenanceUI();
-        if (currentUser) applyTheme();
-      } catch {}
-      clearAdminDirty();
-    }
-
-    function genRecoveryCode() {
-      const part = () => Math.random().toString(36).substring(2, 6).toUpperCase();
-      return `VCH-${part()}-${part()}`;
-    }
-
-    function isUserExpired(u) {
-      if (!u || !u.expiry) return false;
-      const end = new Date(u.expiry + 'T23:59:59').getTime();
-      return Date.now() > end;
-    }
+    let confirmCallback = null;
 
     function persist() {
-      localStorage.setItem(K_ADMIN, JSON.stringify(adminCfg));
-      localStorage.setItem(K_USERS, JSON.stringify(users));
-      localStorage.setItem(K_INVITES, JSON.stringify(invites));
-      localStorage.setItem(K_MSGS, JSON.stringify(messages));
-      localStorage.setItem(K_ANN, JSON.stringify(announcements));
-      localStorage.setItem(K_BLOCKED, JSON.stringify(blockedWords));
-      localStorage.setItem(K_LOGS, JSON.stringify(logs));
-      localStorage.setItem(K_PREFS, JSON.stringify(allPrefs));
-      localStorage.setItem(K_SESSIONS, JSON.stringify(sessions));
-      if (brandLogo) localStorage.setItem(K_LOGO, brandLogo);
-      else localStorage.removeItem(K_LOGO);
-
-      // Push live changes to Firestore (debounced to avoid excessive writes)
-      if (fbDb && !fbRemoteApplying) {
-        clearTimeout(fbSyncTimer);
-        fbSyncTimer = setTimeout(pushToFirestore, 250);
-      }
-    }
-
-    function pushToFirestore() {
-      if (!fbDb) return;
       try {
-        fbDb.collection('vchat').doc('state').set({
-          adminCfg,
-          users,
-          invites,
-          messages,
-          announcements,
-          blockedWords,
-          logs,
-          allPrefs,
-          sessions,
-          brandLogo,
-          updatedBy: FB_CLIENT_ID,
-          updatedAt: Date.now()
-        }, { merge: true }).catch(err => console.warn('Firestore write error:', err));
-      } catch (err) {
-        console.warn('Firestore push failed:', err);
-      }
+        localStorage.setItem(K_ADMIN, JSON.stringify(adminCfg));
+        localStorage.setItem(K_USERS, JSON.stringify(users));
+        localStorage.setItem(K_INVITES, JSON.stringify(invites));
+        localStorage.setItem(K_MSGS, JSON.stringify(messages));
+        localStorage.setItem(K_ANN, JSON.stringify(announcements));
+        localStorage.setItem(K_BLOCKED, JSON.stringify(blockedWords));
+        localStorage.setItem(K_LOGS, JSON.stringify(logs));
+        localStorage.setItem(K_PREFS, JSON.stringify(allPrefs));
+        localStorage.setItem(K_SESSIONS, JSON.stringify(sessions));
+        if (brandLogo) localStorage.setItem(K_LOGO, brandLogo);
+        else localStorage.removeItem(K_LOGO);
+      } catch (e) { /* ignore quota errors */ }
     }
 
-    function startFirestoreListener() {
-      if (!fbDb) return;
-      fbDb.collection('vchat').doc('state').onSnapshot(doc => {
-        if (!doc.exists) return;
-        const data = doc.data();
-        if (!data || data.updatedBy === FB_CLIENT_ID) return;
-
-        fbRemoteApplying = true;
-        try {
-          if (data.adminCfg) adminCfg = data.adminCfg;
-          if (Array.isArray(data.users)) users = data.users;
-          if (Array.isArray(data.invites)) invites = data.invites;
-          if (Array.isArray(data.messages)) messages = data.messages;
-          if (Array.isArray(data.announcements)) announcements = data.announcements;
-          if (Array.isArray(data.blockedWords)) blockedWords = data.blockedWords;
-          if (Array.isArray(data.logs)) logs = data.logs;
-          if (data.allPrefs) allPrefs = data.allPrefs;
-          if (data.sessions) sessions = data.sessions;
-          if (typeof data.brandLogo === 'string') brandLogo = data.brandLogo;
-
-          localStorage.setItem(K_ADMIN, JSON.stringify(adminCfg));
-          localStorage.setItem(K_USERS, JSON.stringify(users));
-          localStorage.setItem(K_INVITES, JSON.stringify(invites));
-          localStorage.setItem(K_MSGS, JSON.stringify(messages));
-          localStorage.setItem(K_ANN, JSON.stringify(announcements));
-          localStorage.setItem(K_BLOCKED, JSON.stringify(blockedWords));
-          localStorage.setItem(K_LOGS, JSON.stringify(logs));
-          localStorage.setItem(K_PREFS, JSON.stringify(allPrefs));
-          localStorage.setItem(K_SESSIONS, JSON.stringify(sessions));
-          if (brandLogo) localStorage.setItem(K_LOGO, brandLogo);
-          else localStorage.removeItem(K_LOGO);
-
-          applyBrandLogo();
-          updateMaintenanceUI();
-          if (currentUser && enforceActiveSession()) {
-            applyTheme();
-            updateInviteBadges();
-            renderChatList();
-            if (activePeerId) renderMessages();
-            if (!document.getElementById('inviteModal').classList.contains('hidden')) renderInviteLists();
-          }
-          if (!document.getElementById('adminOverlay').classList.contains('hidden') && !adminDirty) {
-            renderAdminAll();
-          }
-        } finally {
-          fbRemoteApplying = false;
-        }
-      }, err => console.warn('Firestore listener error:', err));
-    }
-
-    function addLog(actor, target, action, detail) {
-      logs.unshift({
-        id: Date.now() + Math.random().toString(36).slice(2, 6),
-        time: new Date().toLocaleString(),
-        actor,
-        target,
-        action,
-        detail
-      });
-      if (logs.length > 800) logs.pop();
-      persist();
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[s]);
     }
 
     let toastTimer = null;
     function toast(msg) {
       const box = document.getElementById('toastBox');
+      if (!box) return;
       box.textContent = msg;
       box.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
     }
 
-    function copyText(txt, label) {
+    function copyText(txt, msg) {
       const ta = document.createElement('textarea');
       ta.value = txt;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
       ta.remove();
-      toast(label || 'Copied');
+      toast(msg || 'Copied!');
     }
 
     function openConfirmModal(title, desc, onConfirm) {
@@ -2297,7 +2134,7 @@
       document.getElementById('confirmOkBtn').onclick = () => {
         const fn = confirmCallback;
         closeConfirmModal();
-        if (fn) fn();
+        if (typeof fn === 'function') fn();
       };
       document.getElementById('confirmModal').classList.remove('hidden');
     }
@@ -2307,217 +2144,214 @@
       document.getElementById('confirmModal').classList.add('hidden');
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      })[s]);
+    function addLog(actor, target, action, detail) {
+      logs.unshift({
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        time: new Date().toLocaleString(),
+        actor, target, action, detail
+      });
+      if (logs.length > 500) logs.pop();
+      persist();
     }
 
-    /* =====================================================================
-       BRAND LOGO & MAINTENANCE CHECK
-       ===================================================================== */
+    function genRecoveryCode() {
+      const part = () => Math.random().toString(36).slice(2, 6).toUpperCase();
+      return `VCH-${part()}-${part()}`;
+    }
+
+    function isUserExpired(u) {
+      if (!u || !u.expiry) return false;
+      return new Date(u.expiry + 'T23:59:59').getTime() < Date.now();
+    }
+
+    function enforceActiveSession() {
+      if (!currentUser) return false;
+      const latest = users.find(u => u.id === currentUser.id);
+      if (!latest || !latest.active || isUserExpired(latest)) {
+        handleLogout('Account deactivated or expired', true);
+        return false;
+      }
+      if (adminCfg.maintenance) {
+        handleLogout('App entered maintenance mode', true);
+        return false;
+      }
+      if (currentSessionToken && sessions[currentUser.id] !== currentSessionToken) {
+        handleLogout('Session ended remotely', true);
+        return false;
+      }
+      currentUser = latest;
+      return true;
+    }
+
+    function updateMaintenanceUI() {
+      const banner = document.getElementById('maintenanceBanner');
+      if (banner) banner.classList.toggle('hidden', !adminCfg.maintenance);
+    }
+
     function applyBrandLogo() {
-      ['loginLogoBtn', 'sidebarLogoBtn', 'adminHeaderLogo', 'adminLogoPreview', 'emptyStateLogo'].forEach(id => {
+      const inner = brandLogo ? `<img src="${brandLogo}" alt="V-Chat Logo" />` : 'V';
+      ['loginLogoBtn', 'sidebarLogoBtn', 'emptyStateLogo', 'adminHeaderLogo', 'adminLogoPreview'].forEach(id => {
         const el = document.getElementById(id);
-        if (!el) return;
-        if (brandLogo) el.innerHTML = `<img src="${brandLogo}" alt="V-Chat Logo" />`;
-        else el.textContent = 'V';
+        if (el) el.innerHTML = inner;
       });
-      document.querySelectorAll('.empty-list-logo').forEach(el => {
-        if (brandLogo) el.innerHTML = `<img src="${brandLogo}" alt="V-Chat Logo" />`;
-        else el.textContent = 'V';
-      });
-      let link = document.querySelector("link[rel~='icon']");
-      if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
-      link.href = brandLogo || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2310b981'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='34' font-weight='800' fill='%23ffffff'%3EV%3C/text%3E%3C/svg%3E";
     }
 
-    function handleBrandLogoUpload(e) {
+    function markAdminDirty() { adminDirty = true; }
+
+    function captureAdminSnapshot() {
+      adminSnapshot = JSON.stringify({ adminCfg, allPrefs, brandLogo });
+      adminDirty = false;
+    }
+
+    function restoreAdminSnapshot() {
+      if (!adminSnapshot) return;
+      try {
+        const snap = JSON.parse(adminSnapshot);
+        adminCfg = snap.adminCfg;
+        allPrefs = snap.allPrefs;
+        brandLogo = snap.brandLogo;
+        applyBrandLogo();
+      } catch {}
+      adminDirty = false;
+    }
+
+    function uploadBrandLogo(e) {
       const file = e.target.files[0];
       if (!file) return;
+      const img = new Image();
       const reader = new FileReader();
       reader.onload = () => {
-        const img = new Image();
         img.onload = () => {
-          const size = 256;
           const canvas = document.createElement('canvas');
-          canvas.width = size;
-          canvas.height = size;
+          canvas.width = 256;
+          canvas.height = 256;
           const ctx = canvas.getContext('2d');
-          const minSide = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
-          brandLogo = canvas.toDataURL('image/png', 0.9);
+          const size = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 256, 256);
+          brandLogo = canvas.toDataURL('image/png');
           applyBrandLogo();
           markAdminDirty();
-          addLog('OWNER', 'BRAND', 'LOGO_UPDATED', 'Custom circular logo staged (click Save & Apply)');
-          toast('Logo preview updated — click Save & Apply Changes');
-          e.target.value = '';
+          toast('Logo staged — click Save & Apply Changes');
         };
-        img.onerror = () => toast('Could not load selected image');
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+      e.target.value = '';
     }
 
     function resetBrandLogo() {
       brandLogo = '';
       applyBrandLogo();
       markAdminDirty();
-      addLog('OWNER', 'BRAND', 'LOGO_RESET', 'Default V logo staged (click Save & Apply)');
-      toast('Logo reset — click Save & Apply Changes');
-    }
-
-    function updateMaintenanceUI() {
-      document.getElementById('maintenanceBanner').classList.toggle('hidden', !adminCfg.maintenance);
-      if (adminCfg.maintenance && currentUser) {
-        handleLogout('Kicked due to maintenance mode');
-        toast('App is currently under maintenance. Please try again later.');
-      }
-    }
-
-    function enforceActiveSession() {
-      if (!currentUser) return true;
-      const fresh = users.find(u => u.id === currentUser.id);
-      if (!fresh || !fresh.active) {
-        handleLogout('Account removed or suspended');
-        toast('Your account is no longer active.');
-        return false;
-      }
-      if (isUserExpired(fresh)) {
-        handleLogout('Account expired');
-        toast('Your User ID has expired.');
-        return false;
-      }
-      if (adminCfg.maintenance) {
-        handleLogout('Maintenance mode active');
-        toast('App is currently under maintenance. Please try again later.');
-        return false;
-      }
-      if (sessions[currentUser.id] !== currentSessionToken) {
-        handleLogout('Session ended by administrator', true);
-        toast('You have been logged out by the administrator.');
-        return false;
-      }
-      currentUser = fresh;
-      return true;
+      toast('Default logo staged — click Save & Apply Changes');
     }
 
     /* =====================================================================
-       INVITE & CONNECTION HELPERS
+       INVITES & CONNECTIONS
        ===================================================================== */
-    function isConnected(idA, idB) {
-      return invites.some(inv =>
-        inv.status === 'accepted' &&
-        ((inv.from === idA && inv.to === idB) || (inv.from === idB && inv.to === idA))
-      );
+    function isConnected(a, b) {
+      return invites.some(i => i.status === 'accepted' && ((i.from === a && i.to === b) || (i.from === b && i.to === a)));
     }
-
+    function getIncomingPending(uid) {
+      return invites.filter(i => i.to === uid && i.status === 'pending');
+    }
+    function getSentPending(uid) {
+      return invites.filter(i => i.from === uid && i.status === 'pending');
+    }
+    function getUserSentInviteCount(uid) {
+      return invites.filter(i => i.from === uid).length;
+    }
     function getAcceptedPeers(uid) {
-      const ids = new Set();
-      invites.forEach(inv => {
-        if (inv.status === 'accepted') {
-          if (inv.from === uid) ids.add(inv.to);
-          else if (inv.to === uid) ids.add(inv.from);
+      const peerIds = new Set();
+      invites.forEach(i => {
+        if (i.status === 'accepted') {
+          if (i.from === uid) peerIds.add(i.to);
+          else if (i.to === uid) peerIds.add(i.from);
         }
       });
-      return users.filter(u => ids.has(u.id));
+      return users.filter(u => peerIds.has(u.id));
     }
-
-    function getIncomingPending(uid) { return invites.filter(inv => inv.status === 'pending' && inv.to === uid); }
-    function getSentPending(uid) { return invites.filter(inv => inv.status === 'pending' && inv.from === uid); }
-    function getUserSentInviteCount(uid) { return invites.filter(inv => inv.from === uid && inv.status !== 'declined').length; }
 
     function updateInviteBadges() {
       if (!currentUser) return;
       const count = getIncomingPending(currentUser.id).length;
-      ['railInviteBadge', 'sidebarInviteBadge', 'pillInviteBadge', 'mobileInviteBadge'].forEach(id => {
+      ['sidebarInviteBadge', 'pillInviteBadge'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.textContent = String(count);
+        el.textContent = count;
         el.classList.toggle('hidden', count === 0);
       });
     }
 
     function openInviteModal() {
-      if (!enforceActiveSession()) return;
-      document.getElementById('inviteFeedback').classList.add('hidden');
-      document.getElementById('inviteTargetInput').value = '';
-      const limit = Number(currentUser.inviteLimit || 0);
-      const sentCount = getUserSentInviteCount(currentUser.id);
-      document.getElementById('inviteLimitInfo').textContent = limit > 0
-        ? `Invite usage: ${sentCount} / ${limit}`
-        : 'Invite limit: Unlimited';
+      if (!currentUser) return;
+      const lim = currentUser.inviteLimit || 0;
+      document.getElementById('inviteLimitInfo').textContent = lim > 0
+        ? `Invites used: ${getUserSentInviteCount(currentUser.id)} / ${lim}`
+        : 'Unlimited invites enabled.';
+      document.getElementById('inviteFeedback').className = 'hidden';
       renderInviteLists();
       document.getElementById('inviteModal').classList.remove('hidden');
     }
 
-    function closeInviteModal() { document.getElementById('inviteModal').classList.add('hidden'); }
-
-    function showInviteFeedback(msg, isError) {
-      const el = document.getElementById('inviteFeedback');
-      el.className = isError ? 'alert-error' : 'alert-ok';
-      el.textContent = msg;
-      el.classList.remove('hidden');
+    function closeInviteModal() {
+      document.getElementById('inviteModal').classList.add('hidden');
     }
 
     function handleSendInvite(e) {
       e.preventDefault();
       if (!enforceActiveSession()) return;
-      const limit = Number(currentUser.inviteLimit || 0);
-      if (limit > 0 && getUserSentInviteCount(currentUser.id) >= limit) {
-        showInviteFeedback(`Invite limit reached (${limit}). Contact administrator.`, true);
-        return;
+      const fb = document.getElementById('inviteFeedback');
+      const targetId = document.getElementById('inviteTargetInput').value.trim().toUpperCase();
+      const target = users.find(u => u.id.toUpperCase() === targetId);
+      if (!target) {
+        fb.className = 'alert-error'; fb.textContent = 'User ID not found.'; return;
       }
-
-      const rawId = document.getElementById('inviteTargetInput').value.trim();
-      const target = users.find(u => u.id.toLowerCase() === rawId.toLowerCase());
-      if (!target) { showInviteFeedback('User ID not found.', true); return; }
-      if (target.id === currentUser.id) { showInviteFeedback('You cannot invite yourself.', true); return; }
-      if (isConnected(currentUser.id, target.id)) { showInviteFeedback('Already connected with this User ID.', true); return; }
-      if (invites.some(inv => inv.status === 'pending' &&
-        ((inv.from === currentUser.id && inv.to === target.id) || (inv.from === target.id && inv.to === currentUser.id)))) {
-        showInviteFeedback('A pending invite already exists with this User ID.', true);
-        return;
+      if (target.id === currentUser.id) {
+        fb.className = 'alert-error'; fb.textContent = 'You cannot invite yourself.'; return;
       }
-
+      if (isConnected(currentUser.id, target.id)) {
+        fb.className = 'alert-warn'; fb.textContent = 'Already connected with this user.'; return;
+      }
+      if (invites.some(i => i.status === 'pending' && ((i.from === currentUser.id && i.to === target.id) || (i.from === target.id && i.to === currentUser.id)))) {
+        fb.className = 'alert-warn'; fb.textContent = 'An invite is already pending between you.'; return;
+      }
+      if (currentUser.inviteLimit > 0 && getUserSentInviteCount(currentUser.id) >= currentUser.inviteLimit) {
+        fb.className = 'alert-error'; fb.textContent = 'You have reached your invite limit.'; return;
+      }
       invites.unshift({
         id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        from: currentUser.id,
-        to: target.id,
-        status: 'pending',
-        time: new Date().toLocaleString()
+        from: currentUser.id, to: target.id, status: 'pending', time: new Date().toLocaleString()
       });
-      addLog(currentUser.id, target.id, 'INVITE_SENT', 'Sent invite request');
+      addLog(currentUser.id, target.id, 'INVITE_SENT', 'Sent invite');
       document.getElementById('inviteTargetInput').value = '';
-      showInviteFeedback(`Invite sent to ${target.id}.`, false);
+      fb.className = 'alert-ok'; fb.textContent = `Invite sent to ${target.id}!`;
       renderInviteLists();
       renderChatList();
     }
 
     function acceptInvite(invId) {
-      if (!enforceActiveSession()) return;
-      const inv = invites.find(x => x.id === invId);
-      if (!inv || inv.to !== currentUser.id) return;
+      const inv = invites.find(x => x.id === invId && x.to === currentUser.id && x.status === 'pending');
+      if (!inv) return;
       inv.status = 'accepted';
-      inv.time = new Date().toLocaleString();
-      addLog(currentUser.id, inv.from, 'INVITE_ACCEPTED', 'Accepted connection');
-      updateInviteBadges();
+      addLog(currentUser.id, inv.from, 'INVITE_ACCEPTED', 'Accepted invite');
       renderInviteLists();
       renderChatList();
-      toast(`Connected with ${inv.from}`);
+      toast('Invite accepted!');
     }
 
     function declineInvite(invId) {
-      if (!enforceActiveSession()) return;
-      const inv = invites.find(x => x.id === invId);
-      if (!inv || inv.to !== currentUser.id) return;
+      const inv = invites.find(x => x.id === invId && x.to === currentUser.id && x.status === 'pending');
+      if (!inv) return;
       inv.status = 'declined';
-      inv.time = new Date().toLocaleString();
       addLog(currentUser.id, inv.from, 'INVITE_DECLINED', 'Declined invite');
-      updateInviteBadges();
       renderInviteLists();
       renderChatList();
       toast('Invite declined');
+    }
+
+    function startFirestoreListener() {
+      // Safe no-op when Firebase is not configured
     }
 
     function cancelSentInvite(invId) {
@@ -2541,12 +2375,12 @@
             return `
               <div class="invite-card"><div class="invite-row">
                 <div>
-                  <div style="font-weight:600;font-size:13.5px;">${escapeHtml(s ? s.name : inv.from)}</div>
+                  <div style="font-weight:600;font-size:13px;">${escapeHtml(s ? s.name : inv.from)}</div>
                   <div style="font-size:11px;color:var(--accent);font-family:monospace;">${escapeHtml(inv.from)}</div>
                 </div>
-                <div style="display:flex;gap:6px;">
-                  <button class="btn-primary" style="padding:6px 10px;font-size:11.5px;" onclick="acceptInvite('${inv.id}')">Accept</button>
-                  <button class="btn-danger" style="padding:6px 10px;font-size:11.5px;" onclick="declineInvite('${inv.id}')">Decline</button>
+                <div style="display:flex;gap:5px;">
+                  <button class="btn-primary" style="padding:5px 9px;font-size:11px;" onclick="acceptInvite('${inv.id}')">Accept</button>
+                  <button class="btn-danger" style="padding:5px 9px;font-size:11px;" onclick="declineInvite('${inv.id}')">Decline</button>
                 </div>
               </div></div>`;
           }).join('')
@@ -2554,13 +2388,13 @@
 
       document.getElementById('modalSentList').innerHTML = sent.length
         ? sent.map(inv => `
-            <div class="invite-card"><div class="invite-row">
-              <div>
-                <div style="font-size:13px;font-family:monospace;font-weight:600;">${escapeHtml(inv.to)}</div>
-                <span class="badge badge-warn" style="margin-top:3px;">Pending</span>
-              </div>
-              <button class="btn-ghost" style="padding:5px 10px;font-size:11.5px;" onclick="cancelSentInvite('${inv.id}')">Cancel</button>
-            </div></div>`).join('')
+          <div class="invite-card"><div class="invite-row">
+            <div>
+              <div style="font-size:13px;font-family:monospace;font-weight:600;">${escapeHtml(inv.to)}</div>
+              <span class="badge badge-warn">Pending</span>
+            </div>
+            <button class="btn-ghost" style="padding:5px 10px;font-size:11.5px;" onclick="cancelSentInvite('${inv.id}')">Cancel</button>
+          </div></div>`).join('')
         : `<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0;">No pending sent invites.</div>`;
     }
 
@@ -2786,22 +2620,6 @@
       if (currentUser) renderChatList();
     }
 
-    function handleLogout(reason, skipTokenDelete) {
-      if (currentUser) {
-        if (!skipTokenDelete) delete sessions[currentUser.id];
-        addLog(currentUser.id, 'SYSTEM', 'LOGOUT', reason || 'User signed out');
-      }
-      currentUser = null;
-      currentSessionToken = null;
-      activePeerId = null;
-      document.getElementById('appFrame').classList.add('hidden');
-      document.getElementById('appFrame').classList.remove('mobile-chat-open');
-      document.getElementById('loginGate').classList.remove('hidden');
-      document.getElementById('loginPasscode').value = '';
-      document.getElementById('loginError').classList.add('hidden');
-      updateMaintenanceUI();
-    }
-
     function renderUserAvatar() {
       const el = document.getElementById('railAvatar');
       if (!currentUser || !el) return;
@@ -2812,7 +2630,19 @@
        SIDEBAR CHAT LIST, ANNOUNCEMENTS & MESSAGING
        ===================================================================== */
     function getUserAnnouncements(uid) {
-      return announcements.filter(a => a.to === 'ALL' || a.to === uid);
+      return announcements.filter(a => (a.to === 'ALL' || a.to === uid) && !(a.deletedBy || []).includes(uid));
+    }
+
+    function userDeleteAnnouncement(annId) {
+      if (!currentUser) return;
+      const ann = announcements.find(a => a.id === annId);
+      if (!ann) return;
+      if (!ann.deletedBy) ann.deletedBy = [];
+      if (!ann.deletedBy.includes(currentUser.id)) ann.deletedBy.push(currentUser.id);
+      persist();
+      renderChatList();
+      renderMessages();
+      toast('Announcement deleted from your account');
     }
 
     function setFilter(f) {
@@ -2901,7 +2731,10 @@
 
       const acceptedPeers = getAcceptedPeers(currentUser.id);
       const items = acceptedPeers.filter(p => {
-        const convo = messages.filter(m => (m.from === currentUser.id && m.to === p.id) || (m.from === p.id && m.to === currentUser.id));
+        const convo = messages.filter(m =>
+          ((m.from === currentUser.id && m.to === p.id) || (m.from === p.id && m.to === currentUser.id)) &&
+          !(m.deletedBy || []).includes(currentUser.id)
+        );
         if (currentFilter === 'unread' && !convo.some(m => m.from === p.id && !m.read)) return false;
         if (q) {
           if (!p.name.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q) && !convo.some(m => (m.text || '').toLowerCase().includes(q))) return false;
@@ -2910,7 +2743,10 @@
       });
 
       html += items.map(p => {
-        const convo = messages.filter(m => (m.from === currentUser.id && m.to === p.id) || (m.from === p.id && m.to === currentUser.id));
+        const convo = messages.filter(m =>
+          ((m.from === currentUser.id && m.to === p.id) || (m.from === p.id && m.to === currentUser.id)) &&
+          !(m.deletedBy || []).includes(currentUser.id)
+        );
         const last = convo[convo.length - 1];
         const unread = convo.filter(m => m.from === p.id && !m.read).length;
         const avatarHtml = p.avatar ? `<img src="${p.avatar}" alt="" />` : p.name.slice(0, 2).toUpperCase();
@@ -3036,8 +2872,15 @@
       if (activePeerId === SYS_ID) {
         let anns = [...getUserAnnouncements(currentUser.id)].reverse();
         if (q) anns = anns.filter(a => (a.text || '').toLowerCase().includes(q));
+        if (!anns.length) {
+          box.innerHTML = `<div class="date-divider">${q ? 'No matching announcements.' : 'No announcements.'}</div>`;
+          return;
+        }
         box.innerHTML = `<div class="date-divider">Official Announcements</div>` + anns.map(a => `
           <div class="msg-row sys">
+            <div class="msg-actions">
+              <button onclick="userDeleteAnnouncement('${a.id}')" title="Delete for me">🗑</button>
+            </div>
             <div class="msg-bubble">
               <div style="font-size:10.5px;color:#a5b4fc;font-weight:700;margin-bottom:4px;">V-Chat Admin</div>
               ${a.image ? `<img src="${a.image}" class="msg-img" style="margin:0 auto 6px;" alt="announcement" />` : ''}
@@ -3049,7 +2892,10 @@
         return;
       }
 
-      let convo = messages.filter(m => (m.from === currentUser.id && m.to === activePeerId) || (m.from === activePeerId && m.to === currentUser.id));
+      let convo = messages.filter(m =>
+        ((m.from === currentUser.id && m.to === activePeerId) || (m.from === activePeerId && m.to === currentUser.id)) &&
+        !(m.deletedBy || []).includes(currentUser.id)
+      );
       if (q) convo = convo.filter(m => (m.text || '').toLowerCase().includes(q));
 
       if (!convo.length) {
@@ -3158,10 +3004,9 @@
       m.reactions.push(emoji);
       persist(); renderMessages();
     }
-    function deleteMsg(id) { messages = messages.filter(m => m.id !== id); persist(); renderMessages(); renderChatList(); }
 
     /* =====================================================================
-       HIDDEN OWNER SETUP, UNLOCK & FORGOT RECOVERY
+       HIDDEN OWNER / ADMIN SETUP, UNLOCK & FORGOT RECOVERY
        ===================================================================== */
     let logoClicks = 0, logoTimer = null;
     function handleSecretLogoClick() {
@@ -3325,6 +3170,7 @@
       renderAdminInvites();
       renderInspector();
       renderGlobalSearch();
+      renderAdminAnnouncements();
       renderBlockedWords();
       renderAuditTable();
     }
@@ -3387,46 +3233,115 @@
       }).join('');
     }
 
-    function togglePin(id) { revealedPins[id] = !revealedPins[id]; renderAdminUsers(); }
-    function copyCreds(id) { const u = users.find(x => x.id === id); if (u) copyText(`V-Chat Login\nUser ID: ${u.id}\nPasscode: ${u.passcode}`, `Copied ${id}`); }
-    function resetUserPin(id) {
-      const u = users.find(x => x.id === id); if (!u) return;
-      u.passcode = String(Math.floor(1000 + Math.random() * 9000));
-      revealedPins[id] = true;
-      addLog('OWNER', id, 'RESET_PIN', 'Passcode regenerated');
+    function togglePin(id) {
+      revealedPins[id] = !revealedPins[id];
       renderAdminUsers();
-      toast(`New PIN for ${id}: ${u.passcode}`);
     }
+
+    function copyCreds(id) {
+      const u = users.find(x => x.id === id);
+      if (!u) return;
+      copyText(`User ID: ${u.id}\nPasscode: ${u.passcode}`, `Copied credentials for ${id}`);
+    }
+
+    function resetUserPin(id) {
+      const u = users.find(x => x.id === id);
+      if (!u) return;
+      const newPin = String(Math.floor(1000 + Math.random() * 9000));
+      u.passcode = newPin;
+      revealedPins[id] = true;
+      addLog('OWNER', id, 'RESET_PIN', `PIN reset to ${newPin}`);
+      renderAdminUsers();
+      toast(`New PIN for ${id}: ${newPin}`);
+    }
+
     function toggleMuteUser(id) {
-      const u = users.find(x => x.id === id); if (!u) return;
+      const u = users.find(x => x.id === id);
+      if (!u) return;
       u.muted = !u.muted;
-      addLog('OWNER', id, u.muted ? 'MUTE_USER' : 'UNMUTE_USER', u.muted ? 'Set to Read-Only' : 'Unmuted');
-      if (currentUser && currentUser.id === id && activePeerId && activePeerId !== SYS_ID) openChat(activePeerId);
+      addLog('OWNER', id, u.muted ? 'MUTE_USER' : 'UNMUTE_USER', u.muted ? 'Set to Read-Only' : 'Restored messaging');
       renderAdminAll();
+      if (currentUser && currentUser.id === id) {
+        currentUser.muted = u.muted;
+        if (activePeerId && activePeerId !== SYS_ID) openChat(activePeerId);
+      }
+      toast(u.muted ? `${id} muted` : `${id} unmuted`);
     }
+
     function toggleSuspend(id) {
-      const u = users.find(x => x.id === id); if (!u) return;
+      const u = users.find(x => x.id === id);
+      if (!u) return;
       u.active = !u.active;
       if (!u.active) delete sessions[id];
-      addLog('OWNER', id, u.active ? 'ACTIVATE' : 'SUSPEND', 'Status toggled');
+      addLog('OWNER', id, u.active ? 'ACTIVATE' : 'SUSPEND', `Status changed to ${u.active ? 'Active' : 'Suspended'}`);
       renderAdminAll();
+      if (currentUser && currentUser.id === id && !u.active) enforceActiveSession();
+      toast(u.active ? `${id} activated` : `${id} suspended`);
     }
+
     function forceLogoutUser(id) {
       delete sessions[id];
-      addLog('OWNER', id, 'FORCE_LOGOUT', 'Terminated active session');
-      if (currentUser && currentUser.id === id) handleLogout('Session killed by admin', true);
+      addLog('OWNER', id, 'FORCE_LOGOUT', 'Killed active session');
       renderAdminAll();
-      toast(`Force-logged out ${id}`);
+      if (currentUser && currentUser.id === id) enforceActiveSession();
+      toast(`Session ended for ${id}`);
     }
+
     function deleteUser(id) {
-      openConfirmModal('Delete User', `Delete ${id} and all their invites & messages?`, () => {
+      openConfirmModal('Delete User', `Permanently delete User ID ${id} and remove their connections?`, () => {
         users = users.filter(u => u.id !== id);
         invites = invites.filter(i => i.from !== id && i.to !== id);
-        messages = messages.filter(m => m.from !== id && m.to !== id);
         delete sessions[id];
-        addLog('OWNER', id, 'DELETE_USER', 'Removed user & related data');
+        addLog('OWNER', id, 'DELETE_USER', 'Deleted user account');
         renderAdminAll();
+        if (currentUser) {
+          if (currentUser.id === id) handleLogout('Account deleted', true);
+          else renderChatList();
+        }
+        toast(`Deleted ${id}`);
+      });
+    }
+
+    function deleteMsg(id) {
+      if (!currentUser) return;
+      const m = messages.find(x => x.id === id);
+      if (!m) return;
+      if (!m.deletedBy) m.deletedBy = [];
+      if (!m.deletedBy.includes(currentUser.id)) m.deletedBy.push(currentUser.id);
+      addLog(currentUser.id, activePeerId || 'CHAT', 'USER_DELETE_MSG', 'Deleted message from user view (preserved for Admin)');
+      renderMessages();
+      renderChatList();
+      toast('Message deleted from your chat');
+    }
+
+    function userClearMyChat() {
+      if (!currentUser || !activePeerId) return;
+      if (activePeerId === SYS_ID) {
+        openConfirmModal('Clear Announcements', 'Remove all announcements from your view?', () => {
+          announcements.forEach(a => {
+            if (a.to === 'ALL' || a.to === currentUser.id) {
+              if (!a.deletedBy) a.deletedBy = [];
+              if (!a.deletedBy.includes(currentUser.id)) a.deletedBy.push(currentUser.id);
+            }
+          });
+          persist();
+          renderChatList();
+          renderMessages();
+          toast('Announcements cleared from your view');
+        });
+        return;
+      }
+      openConfirmModal('Clear Chat', 'Clear all messages in this chat from your view? (Admin records remain intact)', () => {
+        messages.forEach(m => {
+          if ((m.from === currentUser.id && m.to === activePeerId) || (m.from === activePeerId && m.to === currentUser.id)) {
+            if (!m.deletedBy) m.deletedBy = [];
+            if (!m.deletedBy.includes(currentUser.id)) m.deletedBy.push(currentUser.id);
+          }
+        });
+        addLog(currentUser.id, activePeerId, 'USER_CLEAR_CHAT', 'Cleared chat from user view (preserved for Admin)');
+        renderMessages();
         renderChatList();
+        toast('Chat cleared from your view');
       });
     }
 
@@ -3679,6 +3594,35 @@
       renderAdminAll();
       if (currentUser) renderChatList();
       toast('Announcement sent');
+    }
+
+    function renderAdminAnnouncements() {
+      const tb = document.getElementById('adminAnnouncementsTable');
+      if (!tb) return;
+      if (!announcements.length) {
+        tb.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">No announcements sent yet.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = announcements.map(a => `
+        <tr>
+          <td style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(a.time)}</td>
+          <td style="font-family:monospace;white-space:nowrap;">${escapeHtml(a.to)}</td>
+          <td>${escapeHtml(a.text || '[Image]')}${a.image ? ' 📷' : ''}</td>
+          <td><button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteAnnouncement('${a.id}')">Delete</button></td>
+        </tr>`).join('');
+    }
+
+    function adminDeleteAnnouncement(annId) {
+      openConfirmModal('Delete Announcement', 'Delete this announcement for ALL users?', () => {
+        announcements = announcements.filter(a => a.id !== annId);
+        addLog('OWNER', 'BROADCAST', 'DELETE_ANNOUNCEMENT', `Deleted announcement ${annId}`);
+        renderAdminAll();
+        if (currentUser) {
+          renderChatList();
+          if (activePeerId === SYS_ID) renderMessages();
+        }
+        toast('Announcement deleted for everyone');
+      });
     }
 
     function addBlockedWords(e) {

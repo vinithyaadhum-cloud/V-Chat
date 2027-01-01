@@ -1,0 +1,3983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V-Chat — Private Messaging</title>
+  <!-- Firebase Compat SDK (Firestore Real-Time Sync) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    /* =====================================================================
+       1. CSS VARIABLES & THEMES
+       ===================================================================== */
+    :root {
+      --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.22);
+      --glass-blur: 20px;
+      --bubble-opacity: 0.92;
+      --bubble-radius: 16px;
+      --msg-font-size: 14px;
+      --msg-pad-y: 9px;
+      --msg-pad-x: 13px;
+
+      /* Dark Glass (default) */
+      --bg-orb-1: #0f766e;
+      --bg-orb-2: #065f46;
+      --bg-orb-3: #312e81;
+      --bg-base: #04161a;
+      --glass-bg: rgba(13, 28, 34, 0.64);
+      --glass-bg-strong: rgba(9, 20, 25, 0.9);
+      --glass-bg-soft: rgba(255, 255, 255, 0.07);
+      --glass-hover: rgba(255, 255, 255, 0.13);
+      --glass-border: rgba(255, 255, 255, 0.17);
+      --text-main: #f1f5f9;
+      --text-muted: rgba(226, 232, 240, 0.68);
+      --bubble-in: rgba(30, 41, 59, 0.9);
+      --bubble-out: rgba(16, 185, 129, 0.34);
+      --bubble-in-text: #f8fafc;
+      --bubble-out-text: #f8fafc;
+      --wallpaper-dim: 0;
+      --danger: #f43f5e;
+      --warning: #f59e0b;
+      --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.48);
+    }
+
+    [data-theme="light"] {
+      --bg-orb-1: #5eead4;
+      --bg-orb-2: #a7f3d0;
+      --bg-orb-3: #c7d2fe;
+      --bg-base: #e2f1ef;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.92);
+      --glass-bg-soft: rgba(15, 23, 42, 0.06);
+      --glass-hover: rgba(15, 23, 42, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.8);
+      --text-main: #0f172a;
+      --text-muted: rgba(30, 41, 59, 0.68);
+      --bubble-in: rgba(255, 255, 255, 0.95);
+      --bubble-out: rgba(167, 243, 208, 0.95);
+      --bubble-in-text: #0f172a;
+      --bubble-out-text: #064e3b;
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.14);
+    }
+
+    [data-theme="midnight"] {
+      --bg-orb-1: #064e3b;
+      --bg-orb-2: #111827;
+      --bg-orb-3: #1e1b4b;
+      --bg-base: #000000;
+      --glass-bg: rgba(10, 10, 12, 0.86);
+      --glass-bg-strong: rgba(5, 5, 7, 0.96);
+      --glass-bg-soft: rgba(255, 255, 255, 0.06);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --bubble-in: rgba(24, 24, 27, 0.95);
+      --bubble-out: rgba(16, 185, 129, 0.28);
+    }
+
+    [data-theme="ocean"] {
+      --bg-orb-1: #0369a1;
+      --bg-orb-2: #0e7490;
+      --bg-orb-3: #1d4ed8;
+      --bg-base: #041322;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.22);
+      --bubble-out: rgba(14, 165, 233, 0.34);
+    }
+
+    [data-theme="rose"] {
+      --bg-orb-1: #9f1239;
+      --bg-orb-2: #86198f;
+      --bg-orb-3: #4c1d95;
+      --bg-base: #1a0714;
+      --accent: #f43f5e;
+      --accent-hover: #e11d48;
+      --accent-soft: rgba(244, 63, 94, 0.22);
+      --bubble-out: rgba(244, 63, 94, 0.34);
+    }
+
+    [data-theme="forest"] {
+      --bg-orb-1: #166534;
+      --bg-orb-2: #115e59;
+      --bg-orb-3: #3f6212;
+      --bg-base: #05160b;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --accent-soft: rgba(34, 197, 94, 0.22);
+      --bubble-out: rgba(34, 197, 94, 0.32);
+    }
+
+    /* =====================================================================
+       2. RESET & BASE
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-family);
+      background: var(--bg-base);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; border: none; background: none; }
+
+    .hidden { display: none !important; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.32); }
+
+    /* =====================================================================
+       3. ANIMATED MESH GRADIENT BACKDROP
+       ===================================================================== */
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 18% 22%, var(--bg-orb-1), transparent 55%),
+                  radial-gradient(circle at 82% 28%, var(--bg-orb-3), transparent 55%),
+                  radial-gradient(circle at 50% 88%, var(--bg-orb-2), transparent 60%),
+                  var(--bg-base);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.5;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 42vw; height: 42vw; max-width: 520px; max-height: 520px; background: var(--bg-orb-1); top: -12%; left: -8%; }
+    .orb-2 { width: 38vw; height: 38vw; max-width: 460px; max-height: 460px; background: var(--bg-orb-2); bottom: -14%; right: -6%; animation-delay: -6s; }
+    .orb-3 { width: 34vw; height: 34vw; max-width: 400px; max-height: 400px; background: var(--bg-orb-3); top: 28%; right: 18%; animation-delay: -11s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(34px, -26px) scale(1.07); }
+      100% { transform: translate(-26px, 32px) scale(0.95); }
+    }
+
+    /* Interactive Ambient Cursor Glow Spotlight */
+    .cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(6, 182, 212, 0.1) 38%, transparent 70%);
+      filter: blur(28px);
+      transform: translate3d(-999px, -999px, 0);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      will-change: transform;
+    }
+    .cursor-glow.active {
+      opacity: 1;
+    }
+
+    /* =====================================================================
+       4. GLASS SURFACES & DARK SELECT FIX
+       ===================================================================== */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(calc(var(--glass-blur) + 6px));
+      -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px));
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Subtle Cursor-Tracking Radial Glow on Glass Surfaces & Interactive Items */
+    .glow-track {
+      position: relative;
+      overflow: hidden;
+    }
+    .glow-track::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(16, 185, 129, 0.14), transparent 65%);
+      z-index: 0;
+    }
+    .glow-track:hover::before {
+      opacity: 1;
+    }
+    .glow-track > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-primary.glow-track::before,
+    .btn-ghost.glow-track::before {
+      background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.24), transparent 70%);
+    }
+
+    @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+      .cursor-glow {
+        display: none !important;
+      }
+      .glow-track::before {
+        display: none !important;
+      }
+    }
+
+    .glass-input {
+      width: 100%;
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .glass-input::placeholder { color: var(--text-muted); }
+    .glass-input:focus {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.11);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Dark <select> Dropdown Fix for Chrome/Edge/Firefox */
+    select,
+    select.glass-input {
+      color-scheme: dark;
+      background-color: #0b191d;
+      color: #f1f5f9;
+      cursor: pointer;
+    }
+    select option,
+    select optgroup {
+      background-color: #0b191d;
+      color: #f1f5f9;
+    }
+    select option:hover,
+    select option:focus,
+    select option:checked {
+      background-color: #10b981;
+      color: #04161a;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      transition: transform 0.12s, background 0.2s;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .btn-ghost:hover { background: var(--glass-hover); }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.36);
+      color: #fda4af;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-danger:hover { background: rgba(244, 63, 94, 0.32); }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fcd34d;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-warn:hover { background: rgba(245, 158, 11, 0.32); }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: background 0.2s, color 0.2s;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .icon-btn:hover { background: var(--glass-hover); color: var(--text-main); }
+    .icon-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+    .notif-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #f43f5e;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
+    }
+
+    /* Strictly Circular Brand Logos */
+    .brand-circle,
+    .login-logo,
+    .brand-badge,
+    .admin-brand-logo,
+    .logo-preview-circle {
+      border-radius: 50%;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--accent), #0d9488);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .brand-circle img,
+    .login-logo img,
+    .brand-badge img,
+    .admin-brand-logo img,
+    .logo-preview-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* =====================================================================
+       5. LOGIN GATE (ONLY VISIBLE SCREEN ON INITIAL LOAD)
+       ===================================================================== */
+    #loginGate {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 24px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .login-logo {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 2px;
+      font-size: 26px;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+    .login-logo:active { transform: scale(0.95); }
+
+    .login-title { text-align: center; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .login-subtitle { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: -14px; }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .alert-error {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #fecdd3;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .alert-ok {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: #a7f3d0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .alert-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .login-footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    /* =====================================================================
+       6. MAIN V-CHAT LAYOUT
+       ===================================================================== */
+    #appFrame {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .rail {
+      display: none !important;
+    }
+
+    .sidebar {
+      width: 344px;
+      max-width: 100%;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      height: 64px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-badge { width: 38px; height: 38px; font-size: 16px; cursor: pointer; }
+    .admin-brand-logo { width: 44px; height: 44px; font-size: 18px; border: 2px solid var(--glass-border); }
+    .logo-preview-circle { width: 72px; height: 72px; font-size: 28px; border: 2px solid var(--glass-border); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+
+    .sidebar-search { padding: 12px 14px 8px; flex-shrink: 0; }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      padding: 0 14px 10px;
+      border-bottom: 1px solid var(--glass-border);
+      flex-shrink: 0;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    .pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--glass-bg-soft);
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .pill-badge {
+      background: #f43f5e;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+      text-align: left;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .chat-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+    .chat-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft), 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+    .chat-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(16, 185, 129, 0.2), transparent 65%);
+    }
+    .chat-item:hover::before { opacity: 1; }
+    .chat-item > * { position: relative; z-index: 1; }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #0e7490);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .avatar-sm { width: 36px; height: 36px; font-size: 13px; }
+    .avatar-sys { background: linear-gradient(135deg, #6366f1, #0ea5e9); }
+
+    .chat-meta { flex: 1; min-width: 0; }
+    .chat-meta-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .chat-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-time { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+    .chat-preview { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .unread-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .invite-card {
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .invite-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    /* Chat Pane (Full width flex fill on desktop) */
+    .chat-pane {
+      flex: 1;
+      min-width: 0;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .chat-header {
+      height: 64px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .chat-header-info {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .ticker-wrap {
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .ticker-text {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .ticker-wrap.scrolling .ticker-text {
+      animation: tickerScroll var(--ticker-dur, 10s) linear infinite;
+    }
+
+    .ticker-wrap.scrolling:hover .ticker-text {
+      animation-play-state: paused;
+    }
+
+    @keyframes tickerScroll {
+      0%, 15% { transform: translateX(0); }
+      85%, 100% { transform: translateX(calc(-1 * var(--ticker-dist, 60px))); }
+    }
+
+    .in-chat-search {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.22);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .chat-body-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .wallpaper-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      pointer-events: none;
+    }
+    .wallpaper-dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, var(--wallpaper-dim));
+      pointer-events: none;
+    }
+
+    .messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .date-divider {
+      align-self: center;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 6px 0;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 72%;
+      position: relative;
+    }
+    .msg-row.in { align-self: flex-start; }
+    .msg-row.out { align-self: flex-end; }
+    .msg-row.sys { align-self: center; max-width: 85%; }
+
+    .msg-bubble {
+      padding: var(--msg-pad-y) var(--msg-pad-x);
+      border-radius: var(--bubble-radius);
+      font-size: var(--msg-font-size);
+      line-height: 1.45;
+      border: 1px solid var(--glass-border);
+      position: relative;
+      word-wrap: break-word;
+      backdrop-filter: blur(8px);
+      opacity: var(--bubble-opacity);
+    }
+    .msg-row.in .msg-bubble {
+      background: var(--bubble-in);
+      color: var(--bubble-in-text);
+      border-top-left-radius: 4px;
+    }
+    .msg-row.out .msg-bubble {
+      background: var(--bubble-out);
+      color: var(--bubble-out-text);
+      border-top-right-radius: 4px;
+    }
+    .msg-row.sys .msg-bubble {
+      background: rgba(99, 102, 241, 0.24);
+      border-color: rgba(129, 140, 248, 0.45);
+      color: #e0e7ff;
+      text-align: center;
+    }
+
+    .msg-reply-box {
+      background: rgba(0, 0, 0, 0.22);
+      border-left: 3px solid var(--accent);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      margin-bottom: 5px;
+      opacity: 0.9;
+    }
+
+    .msg-img { max-width: 260px; width: 100%; border-radius: 10px; display: block; margin-bottom: 6px; }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .msg-actions {
+      display: none;
+      position: absolute;
+      top: -16px;
+      right: 6px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 2px 6px;
+      gap: 2px;
+      z-index: 4;
+    }
+    .msg-row:hover .msg-actions { display: flex; }
+    .msg-actions button { font-size: 12px; padding: 2px 5px; border-radius: 999px; }
+    .msg-actions button:hover { background: var(--glass-hover); }
+
+    .msg-reactions { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
+    .reaction-chip {
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 11px;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 24px;
+      gap: 14px;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    .welcome-logo-wrap {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .chat-list-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 22px;
+      gap: 10px;
+      margin: auto;
+      width: 100%;
+      max-width: 300px;
+    }
+    .empty-list-logo {
+      width: 64px;
+      height: 64px;
+      font-size: 26px;
+      border-radius: 50%;
+      margin-bottom: 4px;
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.14), 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .empty-list-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .empty-list-sub {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .welcome-logo-glow {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.45) 0%, rgba(6, 182, 212, 0.28) 45%, transparent 72%);
+      filter: blur(16px);
+      animation: welcomePulse 4s ease-in-out infinite alternate;
+      pointer-events: none;
+      transform: translate3d(var(--halo-x, 0px), var(--halo-y, 0px), 0);
+      transition: transform 0.18s ease-out;
+      will-change: transform;
+    }
+    @keyframes welcomePulse {
+      0% { opacity: 0.72; }
+      100% { opacity: 1; }
+    }
+    .empty-list-logo {
+      width: 72px;
+      height: 72px;
+      font-size: 30px;
+      margin: 0 auto 8px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(16, 185, 129, 0.12);
+    }
+    @keyframes welcomePulse {
+      0% { transform: scale(0.95); opacity: 0.72; }
+      100% { transform: scale(1.08); opacity: 1; }
+    }
+    .welcome-logo-circle {
+      position: relative;
+      z-index: 1;
+      width: 136px;
+      height: 136px;
+      font-size: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42), 0 0 0 6px rgba(16, 185, 129, 0.14);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .welcome-logo-circle:hover {
+      transform: scale(1.03);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48), 0 0 0 8px rgba(16, 185, 129, 0.2);
+    }
+    .welcome-logo-circle:active {
+      transform: scale(0.97);
+    }
+    .welcome-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .composer-wrap {
+      border-top: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.16);
+      padding: 10px 16px;
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .reply-bar, .attach-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--glass-bg-soft);
+      border-left: 3px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .composer-row { display: flex; align-items: flex-end; gap: 8px; }
+
+    .composer-input {
+      flex: 1;
+      min-height: 40px;
+      max-height: 120px;
+      resize: none;
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+      color: var(--text-main);
+    }
+
+    .emoji-popover {
+      position: absolute;
+      bottom: 70px;
+      left: 16px;
+      width: 280px;
+      padding: 10px;
+      border-radius: 16px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      z-index: 10;
+    }
+    .emoji-popover button { font-size: 19px; padding: 5px; border-radius: 8px; }
+    .emoji-popover button:hover { background: var(--glass-hover); }
+
+    #mobileBackBtn { display: none; }
+
+    /* =====================================================================
+       7. MODALS, DRAWERS & HIDDEN ADMIN PANEL (STRICTLY display:none BY DEFAULT)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.46);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 390px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--glass-border);
+    }
+
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--glass-border);
+      overflow-x: auto;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    #adminOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(12px);
+      display: flex;
+    }
+
+    /* Isolate Admin Panel & Owner Modal from user theme/color customizations */
+    #adminOverlay,
+    #ownerAuthModal {
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.22);
+      --glass-blur: 20px;
+      --bubble-opacity: 0.92;
+      --bubble-radius: 16px;
+      --msg-font-size: 14px;
+      --glass-bg: rgba(13, 28, 34, 0.72);
+      --glass-bg-strong: rgba(9, 20, 25, 0.94);
+      --glass-bg-soft: rgba(255, 255, 255, 0.07);
+      --glass-hover: rgba(255, 255, 255, 0.13);
+      --glass-border: rgba(255, 255, 255, 0.17);
+      --text-main: #f1f5f9;
+      --text-muted: rgba(226, 232, 240, 0.68);
+      --bubble-in: rgba(30, 41, 59, 0.9);
+      --bubble-out: rgba(16, 185, 129, 0.34);
+      --bubble-in-text: #f8fafc;
+      --bubble-out-text: #f8fafc;
+      color: #f1f5f9;
+    }
+
+    .admin-shell {
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .admin-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--accent); }
+
+    .admin-tabs {
+      display: flex;
+      gap: 7px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .admin-body { flex: 1; overflow-y: auto; padding: 18px 20px; }
+
+    .admin-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      background: var(--glass-bg-soft);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--glass-border); vertical-align: middle; }
+    th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); background: rgba(0, 0, 0, 0.18); white-space: nowrap; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+    .badge-ok { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+    .badge-warn { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .badge-off { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
+    .badge-info { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .word-tag {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .theme-chip {
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--glass-border);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+    }
+    .theme-chip.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--glass-bg-soft);
+      border: 1px solid var(--glass-border);
+      font-size: 13px;
+      gap: 10px;
+    }
+
+    .code-box {
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px dashed var(--accent);
+      color: #6ee7b7;
+      padding: 10px 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #toastBox {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    @media (max-width: 820px) {
+      #appFrame { padding: 0; gap: 0; height: 100dvh; }
+      .rail { display: none; }
+      .sidebar { width: 100%; height: 100dvh; border-radius: 0; border: none; }
+      .chat-pane {
+        position: fixed;
+        inset: 0;
+        height: 100dvh;
+        border-radius: 0;
+        z-index: 25;
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
+      }
+      #appFrame.mobile-chat-open .chat-pane { transform: translateX(0); }
+      #mobileBackBtn { display: inline-flex; }
+      .msg-row { max-width: 86%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Mesh Gradient Backdrop -->
+  <div class="mesh-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <!-- Interactive Ambient Cursor Glow Spotlight -->
+  <div id="cursorGlow" class="cursor-glow" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       1. LOGIN GATE (ONLY VISIBLE VIEW ON FIRST LOAD)
+       ===================================================================== -->
+  <div id="loginGate">
+    <div class="login-card glass-strong glow-track">
+      <div id="loginLogoBtn" class="login-logo" title="V-Chat">V</div>
+      <h1 class="login-title">V-Chat</h1>
+      <p class="login-subtitle">Private Invite-Only Messaging</p>
+
+      <div id="maintenanceBanner" class="alert-warn hidden" style="text-align:center;">
+        App is currently under maintenance. Please try again later.
+      </div>
+
+      <form id="loginForm" onsubmit="handleUserLogin(event)" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field-group">
+          <label class="field-label" for="loginUserId">User ID</label>
+          <input id="loginUserId" type="text" class="glass-input" placeholder="Enter your User ID" autocomplete="off" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="loginPasscode">Passcode / PIN</label>
+          <input id="loginPasscode" type="password" class="glass-input" placeholder="Enter your passcode" autocomplete="off" required />
+        </div>
+
+        <div id="loginError" class="alert-error hidden"></div>
+
+        <button type="submit" class="btn-primary">Sign In to V-Chat</button>
+      </form>
+
+      <div class="login-footer">
+        V-Chat · Authorized User ID access only
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. MAIN V-CHAT LAYOUT (HIDDEN BY DEFAULT)
+       ===================================================================== -->
+  <div id="appFrame" class="hidden">
+    <!-- Chat Sidebar -->
+    <aside class="sidebar glass-panel">
+      <header class="sidebar-header">
+        <div class="brand-row">
+          <div id="sidebarLogoBtn" class="brand-badge">V</div>
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:16px;line-height:1.2;">V-Chat</div>
+            <div id="activeUserLabel" style="font-size:11px;color:var(--accent);font-family:monospace;"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <button class="icon-btn" title="Invite by User ID" onclick="openInviteModal()">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <span id="sidebarInviteBadge" class="notif-dot hidden">0</span>
+          </button>
+          <button class="icon-btn" title="Customize" onclick="openCustomizer('theme')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="icon-btn" title="Sign Out" onclick="handleLogout('User signed out')" style="color:#fda4af;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="sidebar-search">
+        <input id="searchChatsInput" type="text" class="glass-input" placeholder="Search accepted chats..." oninput="renderChatList()" />
+      </div>
+
+      <div class="filter-pills">
+        <button class="pill active" data-filter="all" onclick="setFilter('all')">Chats</button>
+        <button class="pill" data-filter="unread" onclick="setFilter('unread')">Unread</button>
+        <button class="pill" data-filter="invites" onclick="setFilter('invites')">
+          Invites
+          <span id="pillInviteBadge" class="pill-badge hidden">0</span>
+        </button>
+      </div>
+
+      <div id="chatList" class="chat-list"></div>
+    </aside>
+
+    <!-- Active Chat Pane -->
+    <main class="chat-pane glass-panel">
+      <div id="wallpaperLayer" class="wallpaper-layer"></div>
+      <div class="wallpaper-dim"></div>
+
+      <header id="chatHeader" class="chat-header hidden">
+        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;overflow:hidden;">
+          <button id="mobileBackBtn" class="icon-btn" onclick="closeMobileChat()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div id="peerAvatar" class="avatar avatar-sm">?</div>
+          <div class="chat-header-info">
+            <div class="ticker-wrap" id="peerNameWrap">
+              <div id="peerName" class="ticker-text" style="font-weight:600;font-size:15px;"></div>
+            </div>
+            <div class="ticker-wrap" id="peerStatusWrap">
+              <div id="peerStatus" class="ticker-text" style="font-size:11.5px;color:var(--text-muted);"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
+          <button id="disconnectPeerBtn" class="icon-btn" title="Remove connection" onclick="removeConnection()" style="color:#fda4af;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
+          </button>
+          <button id="closeChatBtn" class="icon-btn" title="Close Chat (Esc)" onclick="closeActiveChat()">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="inChatSearchBar" class="in-chat-search hidden">
+        <input id="inChatSearchInput" type="text" class="glass-input" style="padding:7px 12px;font-size:13px;" placeholder="Search messages in this chat..." oninput="renderMessages()" />
+        <button class="btn-ghost" onclick="toggleInChatSearch(false)">Close</button>
+      </div>
+
+      <div class="chat-body-wrap">
+        <div id="chatEmpty" class="empty-state">
+          <div class="welcome-logo-wrap">
+            <div class="welcome-logo-glow"></div>
+            <div id="emptyStateLogo" class="brand-circle welcome-logo-circle" title="V-Chat">V</div>
+          </div>
+          <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;color:var(--text-main);">V-Chat</div>
+          <p style="font-size:13.5px;max-width:340px;line-height:1.55;">Select a connected chat or accept an invite to start messaging</p>
+          <span class="welcome-pill">Private · Invite-Only</span>
+          <button class="btn-primary" style="margin-top:8px;" onclick="openInviteModal()">+ Send Invite</button>
+        </div>
+
+        <div id="messagesList" class="messages-scroll hidden"></div>
+      </div>
+
+      <div id="composerWrap" class="composer-wrap hidden">
+        <div id="mutedBanner" class="alert-warn hidden" style="margin-bottom:8px;">
+          Your account is currently muted (Read-Only mode). You can read messages but cannot send messages or images.
+        </div>
+
+        <div id="replyBar" class="reply-bar hidden">
+          <span id="replyBarText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
+          <button onclick="cancelReply()" style="color:var(--text-muted);padding:0 6px;">✕</button>
+        </div>
+
+        <div id="attachBar" class="attach-bar hidden">
+          <span id="attachBarText">Image attached</span>
+          <button onclick="cancelAttach()" style="color:var(--text-muted);padding:0 6px;">✕</button>
+        </div>
+
+        <div id="composerRow" class="composer-row">
+          <label class="icon-btn" title="Attach Image" style="cursor:pointer;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            <input id="imageInput" type="file" accept="image/*" class="hidden" onchange="handleImageAttach(event)" />
+          </label>
+          <textarea id="msgInput" class="composer-input" rows="1" placeholder="Type a message..." onkeydown="handleComposerKey(event)"></textarea>
+          <button class="btn-primary" style="padding:10px 14px;" onclick="sendMessage()" title="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       3. INVITE MODAL (STRICTLY HIDDEN BY DEFAULT)
+       ===================================================================== -->
+  <div id="inviteModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeInviteModal()">
+    <div class="modal-card glass-strong">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="font-size:18px;font-weight:700;">Invites & Connections</h2>
+        <button class="icon-btn" onclick="closeInviteModal()">✕</button>
+      </div>
+
+      <form onsubmit="handleSendInvite(event)" style="display:flex;flex-direction:column;gap:10px;">
+        <label class="field-label">Send Invite by Exact User ID</label>
+        <div style="display:flex;gap:8px;">
+          <input id="inviteTargetInput" type="text" class="glass-input" placeholder="e.g., USR-1024" autocomplete="off" required />
+          <button type="submit" class="btn-primary">Invite</button>
+        </div>
+        <div id="inviteLimitInfo" style="font-size:11.5px;color:var(--text-muted);"></div>
+        <div id="inviteFeedback" class="hidden"></div>
+      </form>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="field-label">Incoming Requests</div>
+        <div id="modalIncomingList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="field-label">Sent Invites</div>
+        <div id="modalSentList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. HIDDEN OWNER VERIFICATION / SETUP / FORGOT MODAL
+       ===================================================================== -->
+  <div id="ownerAuthModal" class="modal-backdrop hidden">
+    <div class="modal-card glass-strong" style="max-width:420px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h2 id="ownerModalTitle" style="font-size:18px;font-weight:700;">Owner Verification</h2>
+        <button class="icon-btn" onclick="closeOwnerModal()">✕</button>
+      </div>
+      <p id="ownerModalDesc" style="font-size:12.5px;color:var(--text-muted);line-height:1.45;"></p>
+
+      <!-- First-Time Setup Form -->
+      <form id="ownerSetupForm" class="hidden" onsubmit="handleOwnerSetup(event)" style="display:flex;flex-direction:column;gap:11px;">
+        <div class="field-group">
+          <label class="field-label">New Owner Passcode (min 4 chars)</label>
+          <input id="setupPassInput" type="password" class="glass-input" placeholder="Create passcode" autocomplete="off" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Confirm Passcode</label>
+          <input id="setupPassConfirm" type="password" class="glass-input" placeholder="Confirm passcode" autocomplete="off" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Recovery Email</label>
+          <input id="setupRecoveryEmail" type="email" class="glass-input" placeholder="owner@example.com" autocomplete="off" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Backup Recovery Code (Save this!)</label>
+          <div class="code-box">
+            <span id="setupRecoveryCodeText">VCH-0000-0000</span>
+            <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11px;" onclick="copyText(document.getElementById('setupRecoveryCodeText').textContent,'Recovery code copied')">Copy</button>
+          </div>
+        </div>
+        <div id="ownerSetupError" class="alert-error hidden"></div>
+        <button type="submit" class="btn-primary">Save & Open Control Center</button>
+      </form>
+
+      <!-- Standard Unlock Form -->
+      <form id="ownerUnlockForm" class="hidden" onsubmit="handleOwnerUnlock(event)" style="display:flex;flex-direction:column;gap:12px;">
+        <input id="ownerPassInput" type="password" class="glass-input" placeholder="Enter owner passcode" autocomplete="off" required />
+        <div id="ownerAuthError" class="alert-error hidden"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <button type="button" onclick="showOwnerForgotForm()" style="font-size:12px;color:var(--accent);text-decoration:underline;">Forgot?</button>
+          <button type="submit" class="btn-primary">Unlock</button>
+        </div>
+      </form>
+
+      <!-- Forgot Passcode Recovery Form -->
+      <form id="ownerForgotForm" class="hidden" onsubmit="handleOwnerRecover(event)" style="display:flex;flex-direction:column;gap:11px;">
+        <div class="field-group">
+          <label class="field-label">Recovery Email</label>
+          <input id="recoverEmail" type="email" class="glass-input" placeholder="Enter saved recovery email" autocomplete="off" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Backup Recovery Code</label>
+          <input id="recoverCode" type="text" class="glass-input" placeholder="VCH-XXXX-XXXX" autocomplete="off" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label">New Owner Passcode</label>
+          <input id="recoverNewPass" type="password" class="glass-input" placeholder="Enter new passcode (min 4 chars)" autocomplete="off" required />
+        </div>
+        <div id="ownerRecoverError" class="alert-error hidden"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <button type="button" class="btn-ghost" onclick="openOwnerModal()">Back</button>
+          <button type="submit" class="btn-primary">Reset & Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       5. CUSTOMIZATION DRAWER (HIDDEN BY DEFAULT)
+       ===================================================================== -->
+  <div id="customizerDrawer" class="drawer-backdrop hidden" onclick="if(event.target===this) closeCustomizer()">
+    <div class="drawer-panel glass-strong">
+      <div class="drawer-header">
+        <h3 style="font-size:16px;font-weight:700;">Customize V-Chat</h3>
+        <button class="icon-btn" onclick="closeCustomizer()">✕</button>
+      </div>
+      <div class="drawer-tabs">
+        <button class="pill active" data-ctab="theme" onclick="switchCustomTab('theme', this)">Theme</button>
+        <button class="pill" data-ctab="bubbles" onclick="switchCustomTab('bubbles', this)">Bubbles</button>
+        <button class="pill" data-ctab="profile" onclick="switchCustomTab('profile', this)">Profile</button>
+      </div>
+      <div class="drawer-body">
+        <div id="ctab-theme" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="field-group">
+            <label class="field-label">Preset Themes</label>
+            <div class="theme-grid">
+              <button class="theme-chip" data-t="dark" onclick="setPref('theme','dark')">Dark Glass</button>
+              <button class="theme-chip" data-t="light" onclick="setPref('theme','light')">Light Glass</button>
+              <button class="theme-chip" data-t="midnight" onclick="setPref('theme','midnight')">Midnight</button>
+              <button class="theme-chip" data-t="ocean" onclick="setPref('theme','ocean')">Ocean Blue</button>
+              <button class="theme-chip" data-t="rose" onclick="setPref('theme','rose')">Rose Pink</button>
+              <button class="theme-chip" data-t="forest" onclick="setPref('theme','forest')">Forest Green</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Accent Color</label>
+            <input id="prefAccent" type="color" class="glass-input" style="height:44px;padding:4px;" onchange="setPref('accent', this.value)" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Glass Blur (<span id="blurVal">20</span>px)</label>
+            <input id="prefBlur" type="range" min="4" max="36" value="20" oninput="setPref('blur', Number(this.value))" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Bubble Opacity (<span id="opacityVal">92</span>%)</label>
+            <input id="prefOpacity" type="range" min="40" max="100" value="92" oninput="setPref('bubbleOpacity', Number(this.value)/100)" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;padding-top:10px;border-top:1px solid var(--glass-border);">
+            <button class="btn-danger" style="width:100%;" onclick="resetPrefs()">Reset</button>
+          </div>
+        </div>
+
+        <div id="ctab-bubbles" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="field-group">
+            <label class="field-label">Border Radius (<span id="radiusVal">16</span>px)</label>
+            <input id="prefRadius" type="range" min="6" max="26" value="16" oninput="setPref('radius', Number(this.value))" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Font Size</label>
+            <select id="prefFontSize" class="glass-input" onchange="setPref('fontSize', Number(this.value))">
+              <option value="12">Small (12px)</option>
+              <option value="14">Normal (14px)</option>
+              <option value="16">Large (16px)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Outgoing Bubble Color</label>
+            <input id="prefBubbleOut" type="color" class="glass-input" style="height:44px;padding:4px;" onchange="setPref('bubbleOut', this.value)" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Incoming Bubble Color</label>
+            <input id="prefBubbleIn" type="color" class="glass-input" style="height:44px;padding:4px;" onchange="setPref('bubbleIn', this.value)" />
+          </div>
+        </div>
+
+        <div id="ctab-profile" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="field-group">
+            <label class="field-label">Display Name</label>
+            <input id="profName" type="text" class="glass-input" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Bio / About</label>
+            <input id="profBio" type="text" class="glass-input" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Upload Avatar</label>
+            <input type="file" accept="image/*" class="glass-input" onchange="uploadAvatar(event)" />
+          </div>
+          <label class="toggle-row">
+            <span>Read Receipts</span>
+            <input id="prefReceipts" type="checkbox" onchange="setPref('readReceipts', this.checked)" />
+          </label>
+          <label class="toggle-row">
+            <span>Enter to Send</span>
+            <input id="prefEnterSend" type="checkbox" onchange="setPref('enterToSend', this.checked)" />
+          </label>
+          <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       6. HIDDEN OWNER / ADMIN CONTROL CENTER
+       ===================================================================== -->
+  <div id="adminOverlay" class="hidden">
+    <div class="admin-shell glass-strong">
+      <div class="admin-header">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="adminHeaderLogo" class="admin-brand-logo">V</div>
+          <div>
+            <h2 style="font-size:18px;font-weight:700;">V-Chat Owner Control Center</h2>
+            <p style="font-size:11.5px;color:var(--text-muted);">Access control, moderation, audit logs, recovery & backup.</p>
+          </div>
+        </div>
+        <button class="btn-ghost" onclick="closeAdminPanel()">Close Panel ✕</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="pill active" data-atab="overview" onclick="switchAdminTab('overview', this)">Overview</button>
+        <button class="pill" data-atab="users" onclick="switchAdminTab('users', this)">Users & Access</button>
+        <button class="pill" data-atab="invites" onclick="switchAdminTab('invites', this)">Invites & Connections</button>
+        <button class="pill" data-atab="inspector" onclick="switchAdminTab('inspector', this)">Inspector</button>
+        <button class="pill" data-atab="search" onclick="switchAdminTab('search', this)">Global Search</button>
+        <button class="pill" data-atab="moderation" onclick="switchAdminTab('moderation', this)">Broadcast & Words</button>
+        <button class="pill" data-atab="audit" onclick="switchAdminTab('audit', this)">Audit & Activity</button>
+        <button class="pill" data-atab="settings" onclick="switchAdminTab('settings', this)">Settings & Backup</button>
+      </div>
+
+      <div class="admin-body">
+        <!-- 1. OVERVIEW TAB -->
+        <div id="atab-overview" style="display:flex;flex-direction:column;gap:18px;">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Total Users</div><div id="kpiUsers" class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Active Online</div><div id="kpiOnline" class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Muted (Read-Only)</div><div id="kpiMuted" class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Expired / Suspended</div><div id="kpiInactive" class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Pending Invites</div><div id="kpiPendingInv" class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Accepted Links</div><div id="kpiAcceptedInv" class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Messages</div><div id="kpiMsgs" class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Blocked Attempts</div><div id="kpiBlocked" class="kpi-val" style="color:#fda4af;">0</div></div>
+          </div>
+
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-weight:600;font-size:14px;">Quick Status</div>
+            <div style="font-size:13px;color:var(--text-muted);" id="overviewStatusText">System ready.</div>
+          </div>
+        </div>
+
+        <!-- 2. USERS & ACCESS CONTROL TAB -->
+        <div id="atab-users" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+          <form class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;" onsubmit="adminCreateUser(event)">
+            <div style="font-weight:600;font-size:14px;">Create New User ID</div>
+            <div class="grid-3">
+              <div class="field-group">
+                <label class="field-label">User ID (optional)</label>
+                <input id="newUserId" type="text" class="glass-input" placeholder="Auto-generate if blank" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Display Name</label>
+                <input id="newUserName" type="text" class="glass-input" placeholder="Full Name" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Passcode / PIN</label>
+                <input id="newUserPass" type="text" class="glass-input" placeholder="PIN / Passcode" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Expiry Date (optional)</label>
+                <input id="newUserExpiry" type="date" class="glass-input" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Invite Limit (0 = unlimited)</label>
+                <input id="newUserInvLimit" type="number" min="0" value="0" class="glass-input" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Role / Bio (optional)</label>
+                <input id="newUserBio" type="text" class="glass-input" placeholder="Member / Role" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-ghost" onclick="generateRandomCreds()">Auto-Generate ID & PIN</button>
+              <button type="submit" class="btn-primary">Create User ID</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Name</th>
+                  <th>Passcode</th>
+                  <th>Status</th>
+                  <th>Expiry</th>
+                  <th>Invite Limit</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. INVITES & CONNECTIONS TAB -->
+        <div id="atab-invites" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
+            <div style="font-weight:600;font-size:14px;">Force Connect / Disconnect (Admin Direct)</div>
+            <div class="grid-2">
+              <select id="fcUserA" class="glass-input"></select>
+              <select id="fcUserB" class="glass-input"></select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-primary" onclick="adminForceConnect()">Force Connect</button>
+              <button class="btn-danger" onclick="adminForceDisconnect()">Force Disconnect</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Time</th><th>From ID</th><th>To ID</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="adminInvitesTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. CONVERSATION INSPECTOR TAB -->
+        <div id="atab-inspector" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+            <div class="grid-2" style="flex:1;min-width:260px;">
+              <select id="inspUserA" class="glass-input" onchange="renderInspector()"></select>
+              <select id="inspUserB" class="glass-input" onchange="renderInspector()"></select>
+            </div>
+            <button class="btn-danger" onclick="adminClearConversation()">Clear Entire Conversation</button>
+          </div>
+          <div id="inspectorChat" class="glass-panel" style="border-radius:16px;padding:16px;min-height:260px;display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <!-- 5. GLOBAL SEARCH TAB -->
+        <div id="atab-search" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;gap:8px;">
+            <input id="globalSearchInput" type="text" class="glass-input" placeholder="Search keyword across ALL conversations..." oninput="renderGlobalSearch()" />
+            <button class="btn-primary" onclick="renderGlobalSearch()">Search</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Time</th><th>From → To</th><th>Message</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="globalSearchTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 6. BROADCAST & BLOCKED WORDS TAB -->
+        <div id="atab-moderation" class="hidden" style="display:flex;flex-direction:column;gap:18px;">
+          <!-- Broadcast -->
+          <form class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;" onsubmit="sendBroadcast(event)">
+            <div style="font-weight:600;font-size:14px;">Broadcast / System Announcement</div>
+            <select id="broadcastTarget" class="glass-input"></select>
+            <textarea id="broadcastText" class="glass-input" rows="3" placeholder="Write an official V-Chat Admin announcement..."></textarea>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <label class="btn-ghost" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                Attach Image
+                <input id="broadcastImageInput" type="file" accept="image/*" class="hidden" onchange="handleBroadcastImageAttach(event)" />
+              </label>
+              <span id="broadcastImageName" style="font-size:12px;color:var(--text-muted);"></span>
+              <button id="broadcastImageClearBtn" type="button" class="btn-danger hidden" style="padding:4px 8px;font-size:11px;" onclick="cancelBroadcastImage()">Remove</button>
+            </div>
+            <div id="broadcastImagePreviewWrap" class="hidden">
+              <img id="broadcastImagePreview" src="" alt="Broadcast preview" style="max-width:220px;max-height:140px;border-radius:10px;border:1px solid var(--glass-border);display:block;object-fit:cover;" />
+            </div>
+            <div>
+              <button type="submit" class="btn-primary">Send Announcement</button>
+            </div>
+          </form>
+
+          <!-- Blocked Words -->
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
+            <div style="font-weight:600;font-size:14px;">Blocked Words / Auto-Moderation</div>
+            <form onsubmit="addBlockedWords(event)" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="blockedWordInput" type="text" class="glass-input" style="flex:1;min-width:220px;" placeholder="Add word(s) separated by commas" required />
+              <button type="submit" class="btn-primary">Add Word</button>
+            </form>
+            <div id="blockedWordsList" class="tag-list"></div>
+          </div>
+        </div>
+
+        <!-- 7. LOGIN AUDIT & ACTIVITY FEED TAB -->
+        <div id="atab-audit" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+            <div style="display:flex;gap:6px;">
+              <button class="pill active" id="auditBtnLogin" onclick="setAuditView('login')">Login Audit</button>
+              <button class="pill" id="auditBtnAll" onclick="setAuditView('all')">Full Activity Feed</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="logSearchInput" type="text" class="glass-input" style="width:220px;padding:7px 11px;" placeholder="Filter..." oninput="renderAuditTable()" />
+              <button class="btn-ghost" onclick="exportLogs('json')">Export JSON</button>
+              <button class="btn-ghost" onclick="exportLogs('csv')">Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Time</th><th>Actor</th><th>Target</th><th>Event</th><th>Detail</th></tr>
+              </thead>
+              <tbody id="adminAuditTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 8. SETTINGS, LOGO & BACKUP TAB -->
+        <div id="atab-settings" class="hidden" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));gap:16px;align-items:stretch;width:100%;">
+          <!-- Circular Brand Logo -->
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
+            <label class="field-label">Brand Logo (Circular)</label>
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:auto 0;">
+              <div id="adminLogoPreview" class="logo-preview-circle">V</div>
+              <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px;">
+                <label class="btn-primary" style="text-align:center;cursor:pointer;display:inline-block;">
+                  Upload Logo from PC
+                  <input id="adminLogoInput" type="file" accept="image/*" class="hidden" onchange="handleBrandLogoUpload(event)" />
+                </label>
+                <button type="button" class="btn-ghost" onclick="resetBrandLogo()">Reset to Default</button>
+                <div style="font-size:11px;color:var(--text-muted);">Auto center-cropped to 256×256 PNG circle.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Access Controls (Grouped Toggles) -->
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;">
+            <label class="field-label">System Controls</label>
+            <label class="toggle-row" style="cursor:pointer;">
+              <span>Maintenance Mode (block non-admin users)</span>
+              <input id="adminMaintenance" type="checkbox" onchange="toggleMaintenance(this.checked)" />
+            </label>
+            <label class="toggle-row" style="cursor:pointer;">
+              <span>Allow users to customize theme</span>
+              <input id="adminAllowCust" type="checkbox" onchange="toggleAllowCustomize(this.checked)" />
+            </label>
+          </div>
+
+          <!-- Full Backup & Restore -->
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
+            <label class="field-label">Full Backup &amp; Restore (JSON)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-primary" style="flex:1;" onclick="downloadFullBackup()">Download Backup</button>
+              <label class="btn-ghost" style="cursor:pointer;flex:1;text-align:center;">
+                Restore JSON
+                <input id="restoreBackupInput" type="file" accept="application/json" class="hidden" onchange="restoreFullBackup(event)" />
+              </label>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);">Saves users, invites, messages, announcements, blocked words, logs, logo &amp; settings.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;margin-top:auto;border-top:1px solid var(--glass-border);">
+              <button class="btn-ghost" style="flex:1;" onclick="clearAdminLogs()">Clear Logs</button>
+              <button class="btn-danger" style="flex:1;" onclick="confirmWipeAll()">Wipe All Data</button>
+            </div>
+          </div>
+
+          <!-- Per-User Individual Chat Wallpaper (Admin Only) -->
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
+            <label class="field-label">Per-User Chat Wallpaper (Admin Only)</label>
+            <div class="field-group">
+              <label class="field-label" for="adminWpUser">Select User ID</label>
+              <select id="adminWpUser" class="glass-input" onchange="syncAdminWpUI()"></select>
+            </div>
+            <div class="theme-grid">
+              <button type="button" class="theme-chip" onclick="adminSetUserWallpaper('doodle')">Classic Doodle</button>
+              <button type="button" class="theme-chip" onclick="adminSetUserWallpaper('none')">Clear Glass</button>
+              <button type="button" class="theme-chip" onclick="adminSetUserWallpaper('grad1')">Emerald Mist</button>
+              <button type="button" class="theme-chip" onclick="adminSetUserWallpaper('grad2')">Midnight Indigo</button>
+              <button type="button" class="theme-chip" onclick="adminSetUserWallpaper('solid1')">Deep Slate</button>
+              <button type="button" class="theme-chip" onclick="adminSetUserWallpaper('solid2')">Warm Charcoal</button>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Upload Custom Wallpaper Image</label>
+              <input id="adminWpFile" type="file" accept="image/*" class="glass-input" onchange="adminUploadUserWallpaper(event)" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Wallpaper Dim (<span id="adminWpDimVal">0</span>%)</label>
+              <input id="adminWpDim" type="range" min="0" max="75" value="0" oninput="adminSetUserWallpaperDim(Number(this.value))" />
+            </div>
+            <button type="button" class="btn-ghost" onclick="adminResetUserWallpaper()">Reset User Wallpaper</button>
+          </div>
+
+          <!-- Change Admin Passcode -->
+          <form class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;" onsubmit="changeAdminPasscode(event)">
+            <label class="field-label">Change Owner Passcode</label>
+            <input id="adminCurrPass" type="password" class="glass-input" placeholder="Current passcode" required />
+            <input id="adminNewPass" type="password" class="glass-input" placeholder="New passcode (min 4 chars)" required />
+            <button type="submit" class="btn-primary" style="margin-top:auto;">Update Passcode</button>
+          </form>
+
+          <!-- Recovery Email & Backup Recovery Code -->
+          <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
+            <label class="field-label">Owner Recovery Settings</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="adminRecEmailInput" type="email" class="glass-input" style="flex:1;min-width:180px;" placeholder="owner@example.com" />
+              <button class="btn-ghost" onclick="updateRecoveryEmail()">Save Email</button>
+            </div>
+            <div class="code-box" style="margin-top:auto;">
+              <span id="adminRecCodeDisplay">VCH-0000-0000</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="copyText(adminCfg.recoveryCode,'Recovery code copied')">Copy</button>
+                <button class="btn-warn" style="padding:4px 8px;font-size:11px;" onclick="regenerateRecoveryCode()">Regenerate</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Admin Save & Apply Footer -->
+      <div class="admin-footer">
+        <span id="adminDirtyNotice" style="font-size:12px;color:var(--text-muted);">Click to save and apply all Admin Panel changes across V-Chat.</span>
+        <button type="button" class="btn-primary glow-track" onclick="applyAllAdminChanges()">Save &amp; Apply Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom In-App Confirmation Modal (no native confirm/alert) -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card glass-strong" style="max-width:360px;">
+      <h3 id="confirmTitle" style="font-size:16px;font-weight:700;">Confirm Action</h3>
+      <p id="confirmDesc" style="font-size:13px;color:var(--text-muted);line-height:1.45;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button class="btn-ghost" onclick="closeConfirmModal()">Cancel</button>
+        <button id="confirmOkBtn" class="btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="glass-strong hidden"></div>
+
+  <script>
+    /* =====================================================================
+       STORAGE & STATE (FRESH v7 PREFIX — ZERO SAMPLE DATA)
+       ===================================================================== */
+    const K_ADMIN    = 'vchat_v7_admin';
+    const K_USERS    = 'vchat_v7_users';
+    const K_INVITES  = 'vchat_v7_invites';
+    const K_MSGS     = 'vchat_v7_messages';
+    const K_ANN      = 'vchat_v7_announcements';
+    const K_BLOCKED  = 'vchat_v7_blocked_words';
+    const K_LOGS     = 'vchat_v7_logs';
+    const K_PREFS    = 'vchat_v7_prefs';
+    const K_LOGO     = 'vchat_v7_brand_logo';
+    const K_SESSIONS = 'vchat_v7_sessions'; // { [userId]: sessionToken }
+
+    /* =====================================================================
+       FIREBASE FIRESTORE REAL-TIME CONFIG (v-chat-f7e9a)
+       ===================================================================== */
+    const firebaseConfig = {
+      apiKey: "AIzaSyCWFXA2b93JxxYlhp5IVQ-Q4lAUohheDco",
+      authDomain: "v-chat-f7e9a.firebaseapp.com",
+      projectId: "v-chat-f7e9a",
+      storageBucket: "v-chat-f7e9a.firebasestorage.app",
+      messagingSenderId: "972229365810",
+      appId: "1:972229365810:web:dc7de72a8a3e97bfd7ec2b",
+      measurementId: "G-YZMRBCHZVC"
+    };
+
+    let fbDb = null;
+    let fbSyncTimer = null;
+    let fbRemoteApplying = false;
+    const FB_CLIENT_ID = 'c_' + Math.random().toString(36).slice(2, 10);
+
+    try {
+      if (window.firebase) {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        fbDb = firebase.firestore();
+      }
+    } catch (err) {
+      console.warn('Firebase init skipped:', err);
+    }
+
+    const SYS_ID = '__SYSTEM__';
+    const LOGIN_EVENTS = new Set([
+      'LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT',
+      'BLOCKED_MAINTENANCE', 'BLOCKED_SUSPENDED', 'BLOCKED_EXPIRED', 'FORCE_LOGOUT'
+    ]);
+    const DEFAULT_ADMIN = {
+      passcode: '',
+      recoveryEmail: '',
+      recoveryCode: '',
+      maintenance: false,
+      allowCustomize: true
+    };
+    const DEFAULT_PREFS = {
+      theme: 'dark',
+      accent: '#10b981',
+      blur: 20,
+      bubbleOpacity: 0.92,
+      wallpaper: 'doodle',
+      wallpaperCustom: '',
+      wallpaperDim: 0,
+      radius: 16,
+      fontSize: 14,
+      bubbleOut: '',
+      bubbleIn: '',
+      readReceipts: true,
+      enterToSend: true
+    };
+    const DOODLE_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.06)' stroke-width='1.5'%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Cpath d='M70 15l10 15H60z'/%3E%3Crect x='25' y='75' width='16' height='16' rx='4'/%3E%3Cpath d='M80 78c6-8 16-2 10 8l-10 8-10-8c-6-10 4-16 10-8z'/%3E%3C/g%3E%3C/svg%3E")`;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    let adminCfg      = loadJSON(K_ADMIN, { ...DEFAULT_ADMIN });
+    let users         = loadJSON(K_USERS, []);
+    let invites       = loadJSON(K_INVITES, []);
+    let messages      = loadJSON(K_MSGS, []);
+    let announcements = loadJSON(K_ANN, []); // { id, to: 'ALL'|userId, text, time, readBy: [] }
+    let blockedWords  = loadJSON(K_BLOCKED, []);
+    let logs          = loadJSON(K_LOGS, []);
+    let allPrefs      = loadJSON(K_PREFS, {});
+    let sessions      = loadJSON(K_SESSIONS, {});
+    let brandLogo     = localStorage.getItem(K_LOGO) || '';
+
+    let currentUser = null;
+    let currentSessionToken = null;
+    let activePeerId = null;
+    let currentFilter = 'all';
+    let replyToMsg = null;
+    let pendingImage = null;
+    let revealedPins = {};
+    let currentAuditView = 'login';
+    let tempSetupCode = '';
+    let confirmCallback = null;
+    let adminDirty = false;
+    let adminSnapshot = null;
+    let pendingBroadcastImage = null;
+
+    function markAdminDirty() {
+      adminDirty = true;
+      const notice = document.getElementById('adminDirtyNotice');
+      if (notice) {
+        notice.textContent = '⚠ You have unsaved changes. Click "Save & Apply Changes" to apply them.';
+        notice.style.color = '#fcd34d';
+      }
+    }
+
+    function clearAdminDirty() {
+      adminDirty = false;
+      const notice = document.getElementById('adminDirtyNotice');
+      if (notice) {
+        notice.textContent = 'Click to save and apply all Admin Panel changes across V-Chat.';
+        notice.style.color = 'var(--text-muted)';
+      }
+    }
+
+    function captureAdminSnapshot() {
+      adminSnapshot = JSON.stringify({ adminCfg, allPrefs, brandLogo });
+      clearAdminDirty();
+    }
+
+    function restoreAdminSnapshot() {
+      if (!adminSnapshot) return;
+      try {
+        const snap = JSON.parse(adminSnapshot);
+        adminCfg = snap.adminCfg || adminCfg;
+        allPrefs = snap.allPrefs || allPrefs;
+        brandLogo = snap.brandLogo || '';
+        persist();
+        applyBrandLogo();
+        updateMaintenanceUI();
+        if (currentUser) applyTheme();
+      } catch {}
+      clearAdminDirty();
+    }
+
+    function genRecoveryCode() {
+      const part = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+      return `VCH-${part()}-${part()}`;
+    }
+
+    function isUserExpired(u) {
+      if (!u || !u.expiry) return false;
+      const end = new Date(u.expiry + 'T23:59:59').getTime();
+      return Date.now() > end;
+    }
+
+    function persist() {
+      localStorage.setItem(K_ADMIN, JSON.stringify(adminCfg));
+      localStorage.setItem(K_USERS, JSON.stringify(users));
+      localStorage.setItem(K_INVITES, JSON.stringify(invites));
+      localStorage.setItem(K_MSGS, JSON.stringify(messages));
+      localStorage.setItem(K_ANN, JSON.stringify(announcements));
+      localStorage.setItem(K_BLOCKED, JSON.stringify(blockedWords));
+      localStorage.setItem(K_LOGS, JSON.stringify(logs));
+      localStorage.setItem(K_PREFS, JSON.stringify(allPrefs));
+      localStorage.setItem(K_SESSIONS, JSON.stringify(sessions));
+      if (brandLogo) localStorage.setItem(K_LOGO, brandLogo);
+      else localStorage.removeItem(K_LOGO);
+
+      // Push live changes to Firestore (debounced to avoid excessive writes)
+      if (fbDb && !fbRemoteApplying) {
+        clearTimeout(fbSyncTimer);
+        fbSyncTimer = setTimeout(pushToFirestore, 250);
+      }
+    }
+
+    function pushToFirestore() {
+      if (!fbDb) return;
+      try {
+        fbDb.collection('vchat').doc('state').set({
+          adminCfg,
+          users,
+          invites,
+          messages,
+          announcements,
+          blockedWords,
+          logs,
+          allPrefs,
+          sessions,
+          brandLogo,
+          updatedBy: FB_CLIENT_ID,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(err => console.warn('Firestore write error:', err));
+      } catch (err) {
+        console.warn('Firestore push failed:', err);
+      }
+    }
+
+    function startFirestoreListener() {
+      if (!fbDb) return;
+      fbDb.collection('vchat').doc('state').onSnapshot(doc => {
+        if (!doc.exists) return;
+        const data = doc.data();
+        if (!data || data.updatedBy === FB_CLIENT_ID) return;
+
+        fbRemoteApplying = true;
+        try {
+          if (data.adminCfg) adminCfg = data.adminCfg;
+          if (Array.isArray(data.users)) users = data.users;
+          if (Array.isArray(data.invites)) invites = data.invites;
+          if (Array.isArray(data.messages)) messages = data.messages;
+          if (Array.isArray(data.announcements)) announcements = data.announcements;
+          if (Array.isArray(data.blockedWords)) blockedWords = data.blockedWords;
+          if (Array.isArray(data.logs)) logs = data.logs;
+          if (data.allPrefs) allPrefs = data.allPrefs;
+          if (data.sessions) sessions = data.sessions;
+          if (typeof data.brandLogo === 'string') brandLogo = data.brandLogo;
+
+          localStorage.setItem(K_ADMIN, JSON.stringify(adminCfg));
+          localStorage.setItem(K_USERS, JSON.stringify(users));
+          localStorage.setItem(K_INVITES, JSON.stringify(invites));
+          localStorage.setItem(K_MSGS, JSON.stringify(messages));
+          localStorage.setItem(K_ANN, JSON.stringify(announcements));
+          localStorage.setItem(K_BLOCKED, JSON.stringify(blockedWords));
+          localStorage.setItem(K_LOGS, JSON.stringify(logs));
+          localStorage.setItem(K_PREFS, JSON.stringify(allPrefs));
+          localStorage.setItem(K_SESSIONS, JSON.stringify(sessions));
+          if (brandLogo) localStorage.setItem(K_LOGO, brandLogo);
+          else localStorage.removeItem(K_LOGO);
+
+          applyBrandLogo();
+          updateMaintenanceUI();
+          if (currentUser && enforceActiveSession()) {
+            applyTheme();
+            updateInviteBadges();
+            renderChatList();
+            if (activePeerId) renderMessages();
+            if (!document.getElementById('inviteModal').classList.contains('hidden')) renderInviteLists();
+          }
+          if (!document.getElementById('adminOverlay').classList.contains('hidden') && !adminDirty) {
+            renderAdminAll();
+          }
+        } finally {
+          fbRemoteApplying = false;
+        }
+      }, err => console.warn('Firestore listener error:', err));
+    }
+
+    function addLog(actor, target, action, detail) {
+      logs.unshift({
+        id: Date.now() + Math.random().toString(36).slice(2, 6),
+        time: new Date().toLocaleString(),
+        actor,
+        target,
+        action,
+        detail
+      });
+      if (logs.length > 800) logs.pop();
+      persist();
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function copyText(txt, label) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      toast(label || 'Copied');
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmOkBtn').onclick = () => {
+        const fn = confirmCallback;
+        closeConfirmModal();
+        if (fn) fn();
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      confirmCallback = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[s]);
+    }
+
+    /* =====================================================================
+       BRAND LOGO & MAINTENANCE CHECK
+       ===================================================================== */
+    function applyBrandLogo() {
+      ['loginLogoBtn', 'sidebarLogoBtn', 'adminHeaderLogo', 'adminLogoPreview', 'emptyStateLogo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (brandLogo) el.innerHTML = `<img src="${brandLogo}" alt="V-Chat Logo" />`;
+        else el.textContent = 'V';
+      });
+      document.querySelectorAll('.empty-list-logo').forEach(el => {
+        if (brandLogo) el.innerHTML = `<img src="${brandLogo}" alt="V-Chat Logo" />`;
+        else el.textContent = 'V';
+      });
+      let link = document.querySelector("link[rel~='icon']");
+      if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+      link.href = brandLogo || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2310b981'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='34' font-weight='800' fill='%23ffffff'%3EV%3C/text%3E%3C/svg%3E";
+    }
+
+    function handleBrandLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 256;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+          brandLogo = canvas.toDataURL('image/png', 0.9);
+          applyBrandLogo();
+          markAdminDirty();
+          addLog('OWNER', 'BRAND', 'LOGO_UPDATED', 'Custom circular logo staged (click Save & Apply)');
+          toast('Logo preview updated — click Save & Apply Changes');
+          e.target.value = '';
+        };
+        img.onerror = () => toast('Could not load selected image');
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetBrandLogo() {
+      brandLogo = '';
+      applyBrandLogo();
+      markAdminDirty();
+      addLog('OWNER', 'BRAND', 'LOGO_RESET', 'Default V logo staged (click Save & Apply)');
+      toast('Logo reset — click Save & Apply Changes');
+    }
+
+    function updateMaintenanceUI() {
+      document.getElementById('maintenanceBanner').classList.toggle('hidden', !adminCfg.maintenance);
+      if (adminCfg.maintenance && currentUser) {
+        handleLogout('Kicked due to maintenance mode');
+        toast('App is currently under maintenance. Please try again later.');
+      }
+    }
+
+    function enforceActiveSession() {
+      if (!currentUser) return true;
+      const fresh = users.find(u => u.id === currentUser.id);
+      if (!fresh || !fresh.active) {
+        handleLogout('Account removed or suspended');
+        toast('Your account is no longer active.');
+        return false;
+      }
+      if (isUserExpired(fresh)) {
+        handleLogout('Account expired');
+        toast('Your User ID has expired.');
+        return false;
+      }
+      if (adminCfg.maintenance) {
+        handleLogout('Maintenance mode active');
+        toast('App is currently under maintenance. Please try again later.');
+        return false;
+      }
+      if (sessions[currentUser.id] !== currentSessionToken) {
+        handleLogout('Session ended by administrator', true);
+        toast('You have been logged out by the administrator.');
+        return false;
+      }
+      currentUser = fresh;
+      return true;
+    }
+
+    /* =====================================================================
+       INVITE & CONNECTION HELPERS
+       ===================================================================== */
+    function isConnected(idA, idB) {
+      return invites.some(inv =>
+        inv.status === 'accepted' &&
+        ((inv.from === idA && inv.to === idB) || (inv.from === idB && inv.to === idA))
+      );
+    }
+
+    function getAcceptedPeers(uid) {
+      const ids = new Set();
+      invites.forEach(inv => {
+        if (inv.status === 'accepted') {
+          if (inv.from === uid) ids.add(inv.to);
+          else if (inv.to === uid) ids.add(inv.from);
+        }
+      });
+      return users.filter(u => ids.has(u.id));
+    }
+
+    function getIncomingPending(uid) { return invites.filter(inv => inv.status === 'pending' && inv.to === uid); }
+    function getSentPending(uid) { return invites.filter(inv => inv.status === 'pending' && inv.from === uid); }
+    function getUserSentInviteCount(uid) { return invites.filter(inv => inv.from === uid && inv.status !== 'declined').length; }
+
+    function updateInviteBadges() {
+      if (!currentUser) return;
+      const count = getIncomingPending(currentUser.id).length;
+      ['railInviteBadge', 'sidebarInviteBadge', 'pillInviteBadge', 'mobileInviteBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(count);
+        el.classList.toggle('hidden', count === 0);
+      });
+    }
+
+    function openInviteModal() {
+      if (!enforceActiveSession()) return;
+      document.getElementById('inviteFeedback').classList.add('hidden');
+      document.getElementById('inviteTargetInput').value = '';
+      const limit = Number(currentUser.inviteLimit || 0);
+      const sentCount = getUserSentInviteCount(currentUser.id);
+      document.getElementById('inviteLimitInfo').textContent = limit > 0
+        ? `Invite usage: ${sentCount} / ${limit}`
+        : 'Invite limit: Unlimited';
+      renderInviteLists();
+      document.getElementById('inviteModal').classList.remove('hidden');
+    }
+
+    function closeInviteModal() { document.getElementById('inviteModal').classList.add('hidden'); }
+
+    function showInviteFeedback(msg, isError) {
+      const el = document.getElementById('inviteFeedback');
+      el.className = isError ? 'alert-error' : 'alert-ok';
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function handleSendInvite(e) {
+      e.preventDefault();
+      if (!enforceActiveSession()) return;
+      const limit = Number(currentUser.inviteLimit || 0);
+      if (limit > 0 && getUserSentInviteCount(currentUser.id) >= limit) {
+        showInviteFeedback(`Invite limit reached (${limit}). Contact administrator.`, true);
+        return;
+      }
+
+      const rawId = document.getElementById('inviteTargetInput').value.trim();
+      const target = users.find(u => u.id.toLowerCase() === rawId.toLowerCase());
+      if (!target) { showInviteFeedback('User ID not found.', true); return; }
+      if (target.id === currentUser.id) { showInviteFeedback('You cannot invite yourself.', true); return; }
+      if (isConnected(currentUser.id, target.id)) { showInviteFeedback('Already connected with this User ID.', true); return; }
+      if (invites.some(inv => inv.status === 'pending' &&
+        ((inv.from === currentUser.id && inv.to === target.id) || (inv.from === target.id && inv.to === currentUser.id)))) {
+        showInviteFeedback('A pending invite already exists with this User ID.', true);
+        return;
+      }
+
+      invites.unshift({
+        id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        from: currentUser.id,
+        to: target.id,
+        status: 'pending',
+        time: new Date().toLocaleString()
+      });
+      addLog(currentUser.id, target.id, 'INVITE_SENT', 'Sent invite request');
+      document.getElementById('inviteTargetInput').value = '';
+      showInviteFeedback(`Invite sent to ${target.id}.`, false);
+      renderInviteLists();
+      renderChatList();
+    }
+
+    function acceptInvite(invId) {
+      if (!enforceActiveSession()) return;
+      const inv = invites.find(x => x.id === invId);
+      if (!inv || inv.to !== currentUser.id) return;
+      inv.status = 'accepted';
+      inv.time = new Date().toLocaleString();
+      addLog(currentUser.id, inv.from, 'INVITE_ACCEPTED', 'Accepted connection');
+      updateInviteBadges();
+      renderInviteLists();
+      renderChatList();
+      toast(`Connected with ${inv.from}`);
+    }
+
+    function declineInvite(invId) {
+      if (!enforceActiveSession()) return;
+      const inv = invites.find(x => x.id === invId);
+      if (!inv || inv.to !== currentUser.id) return;
+      inv.status = 'declined';
+      inv.time = new Date().toLocaleString();
+      addLog(currentUser.id, inv.from, 'INVITE_DECLINED', 'Declined invite');
+      updateInviteBadges();
+      renderInviteLists();
+      renderChatList();
+      toast('Invite declined');
+    }
+
+    function cancelSentInvite(invId) {
+      const inv = invites.find(x => x.id === invId && x.from === currentUser.id && x.status === 'pending');
+      if (!inv) return;
+      invites = invites.filter(x => x.id !== invId);
+      addLog(currentUser.id, inv.to, 'INVITE_CANCELLED', 'Cancelled sent invite');
+      renderInviteLists();
+      renderChatList();
+      toast('Invite cancelled');
+    }
+
+    function renderInviteLists() {
+      if (!currentUser) return;
+      const incoming = getIncomingPending(currentUser.id);
+      const sent = getSentPending(currentUser.id);
+
+      document.getElementById('modalIncomingList').innerHTML = incoming.length
+        ? incoming.map(inv => {
+            const s = users.find(u => u.id === inv.from);
+            return `
+              <div class="invite-card"><div class="invite-row">
+                <div>
+                  <div style="font-weight:600;font-size:13.5px;">${escapeHtml(s ? s.name : inv.from)}</div>
+                  <div style="font-size:11px;color:var(--accent);font-family:monospace;">${escapeHtml(inv.from)}</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-primary" style="padding:6px 10px;font-size:11.5px;" onclick="acceptInvite('${inv.id}')">Accept</button>
+                  <button class="btn-danger" style="padding:6px 10px;font-size:11.5px;" onclick="declineInvite('${inv.id}')">Decline</button>
+                </div>
+              </div></div>`;
+          }).join('')
+        : `<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0;">No incoming requests.</div>`;
+
+      document.getElementById('modalSentList').innerHTML = sent.length
+        ? sent.map(inv => `
+            <div class="invite-card"><div class="invite-row">
+              <div>
+                <div style="font-size:13px;font-family:monospace;font-weight:600;">${escapeHtml(inv.to)}</div>
+                <span class="badge badge-warn" style="margin-top:3px;">Pending</span>
+              </div>
+              <button class="btn-ghost" style="padding:5px 10px;font-size:11.5px;" onclick="cancelSentInvite('${inv.id}')">Cancel</button>
+            </div></div>`).join('')
+        : `<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0;">No pending sent invites.</div>`;
+    }
+
+    function removeConnection() {
+      if (!currentUser || !activePeerId || activePeerId === SYS_ID) return;
+      invites = invites.filter(inv =>
+        !(inv.status === 'accepted' &&
+          ((inv.from === currentUser.id && inv.to === activePeerId) || (inv.from === activePeerId && inv.to === currentUser.id)))
+      );
+      addLog(currentUser.id, activePeerId, 'DISCONNECT', 'Removed chat connection');
+      activePeerId = null;
+      document.getElementById('chatHeader').classList.add('hidden');
+      document.getElementById('inChatSearchBar').classList.add('hidden');
+      document.getElementById('messagesList').classList.add('hidden');
+      document.getElementById('composerWrap').classList.add('hidden');
+      document.getElementById('chatEmpty').classList.remove('hidden');
+      closeMobileChat();
+      renderChatList();
+      toast('Connection removed');
+    }
+
+    /* =====================================================================
+       THEME & CUSTOMIZATION
+       ===================================================================== */
+    function getPrefs() {
+      const uid = currentUser ? currentUser.id : '_global';
+      return { ...DEFAULT_PREFS, ...(allPrefs[uid] || {}) };
+    }
+
+    function applyTheme() {
+      const p = getPrefs();
+      const root = document.documentElement;
+      if (p.theme === 'dark') root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', p.theme);
+
+      root.style.setProperty('--accent', p.accent || '#10b981');
+      root.style.setProperty('--glass-blur', `${p.blur}px`);
+      root.style.setProperty('--bubble-opacity', String(p.bubbleOpacity));
+      root.style.setProperty('--bubble-radius', `${p.radius}px`);
+      root.style.setProperty('--msg-font-size', `${p.fontSize}px`);
+      root.style.setProperty('--wallpaper-dim', String(p.wallpaperDim));
+
+      if (p.bubbleOut) root.style.setProperty('--bubble-out', p.bubbleOut);
+      else root.style.removeProperty('--bubble-out');
+      if (p.bubbleIn) root.style.setProperty('--bubble-in', p.bubbleIn);
+      else root.style.removeProperty('--bubble-in');
+
+      const wp = document.getElementById('wallpaperLayer');
+      if (wp) {
+        if (p.wallpaper === 'custom' && p.wallpaperCustom) { wp.style.backgroundImage = `url("${p.wallpaperCustom}")`; wp.style.backgroundColor = 'transparent'; }
+        else if (p.wallpaper === 'doodle') { wp.style.backgroundImage = DOODLE_SVG; wp.style.backgroundColor = 'transparent'; }
+        else if (p.wallpaper === 'grad1') wp.style.backgroundImage = 'linear-gradient(135deg, rgba(16,185,129,0.22), rgba(15,118,110,0.32))';
+        else if (p.wallpaper === 'grad2') wp.style.backgroundImage = 'linear-gradient(135deg, rgba(49,46,129,0.45), rgba(15,23,42,0.5))';
+        else if (p.wallpaper === 'solid1') { wp.style.backgroundImage = 'none'; wp.style.backgroundColor = 'rgba(15,23,42,0.55)'; }
+        else if (p.wallpaper === 'solid2') { wp.style.backgroundImage = 'none'; wp.style.backgroundColor = 'rgba(30,27,24,0.55)'; }
+        else { wp.style.backgroundImage = 'none'; wp.style.backgroundColor = 'transparent'; }
+      }
+      document.querySelectorAll('.theme-chip[data-t]').forEach(el => el.classList.toggle('active', el.dataset.t === p.theme));
+    }
+
+    function setPref(key, val) {
+      if (!adminCfg.allowCustomize && currentUser) { toast('Customization is locked by the administrator.'); return; }
+      const uid = currentUser ? currentUser.id : '_global';
+      allPrefs[uid] = { ...getPrefs(), [key]: val };
+      persist();
+      applyTheme();
+      syncCustomizerControls();
+    }
+
+    function syncCustomizerControls() {
+      const p = getPrefs();
+      document.getElementById('prefAccent').value = p.accent;
+      document.getElementById('prefBlur').value = p.blur;
+      document.getElementById('blurVal').textContent = p.blur;
+      document.getElementById('prefOpacity').value = Math.round(p.bubbleOpacity * 100);
+      document.getElementById('opacityVal').textContent = Math.round(p.bubbleOpacity * 100);
+      document.getElementById('prefRadius').value = p.radius;
+      document.getElementById('radiusVal').textContent = p.radius;
+      document.getElementById('prefFontSize').value = p.fontSize;
+      document.getElementById('prefReceipts').checked = p.readReceipts;
+      document.getElementById('prefEnterSend').checked = p.enterToSend;
+      if (currentUser) {
+        document.getElementById('profName').value = currentUser.name;
+        document.getElementById('profBio').value = currentUser.bio || '';
+      }
+    }
+
+    function openCustomizer(tab) {
+      if (!adminCfg.allowCustomize) { toast('Customization is locked by the administrator.'); return; }
+      syncCustomizerControls();
+      document.getElementById('customizerDrawer').classList.remove('hidden');
+      const btn = document.querySelector(`.drawer-tabs [data-ctab="${tab}"]`);
+      if (btn) switchCustomTab(tab, btn);
+    }
+
+    function closeCustomizer() { document.getElementById('customizerDrawer').classList.add('hidden'); }
+    function switchCustomTab(tab, btn) {
+      document.querySelectorAll('.drawer-tabs .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['theme', 'bubbles', 'profile'].forEach(t => document.getElementById(`ctab-${t}`).classList.toggle('hidden', t !== tab));
+    }
+
+    function uploadAvatar(e) {
+      const file = e.target.files[0]; if (!file || !currentUser) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const u = users.find(x => x.id === currentUser.id);
+        if (u) { u.avatar = r.result; currentUser.avatar = r.result; persist(); renderUserAvatar(); renderChatList(); toast('Avatar updated'); }
+      };
+      r.readAsDataURL(file);
+    }
+
+    function saveProfile() {
+      if (!currentUser) return;
+      const name = document.getElementById('profName').value.trim();
+      const bio = document.getElementById('profBio').value.trim();
+      if (!name) return;
+      const u = users.find(x => x.id === currentUser.id);
+      if (u) { u.name = name; u.bio = bio; currentUser.name = name; currentUser.bio = bio; addLog(u.id, u.id, 'PROFILE', 'Updated profile'); renderUserAvatar(); renderChatList(); toast('Profile saved'); }
+    }
+
+    function resetPrefs() {
+      const uid = currentUser ? currentUser.id : '_global';
+      const curr = getPrefs();
+      allPrefs[uid] = {
+        ...DEFAULT_PREFS,
+        wallpaper: curr.wallpaper,
+        wallpaperCustom: curr.wallpaperCustom,
+        wallpaperDim: curr.wallpaperDim
+      };
+      persist(); applyTheme(); syncCustomizerControls(); toast('Reset to defaults');
+    }
+
+    /* =====================================================================
+       AUTH & LOGIN
+       ===================================================================== */
+    function handleUserLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('loginUserId').value.trim();
+      const pin = document.getElementById('loginPasscode').value.trim();
+      const err = document.getElementById('loginError');
+
+      if (adminCfg.maintenance) {
+        addLog(id || 'UNKNOWN', 'SYSTEM', 'BLOCKED_MAINTENANCE', 'Login blocked during maintenance');
+        err.textContent = 'App is currently under maintenance. Please try again later.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const user = users.find(u => u.id.toLowerCase() === id.toLowerCase());
+      if (!user) {
+        addLog(id || 'UNKNOWN', 'SYSTEM', 'LOGIN_FAILED', 'Unknown User ID');
+        err.textContent = 'Invalid User ID. Contact the V-Chat administrator.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!user.active) {
+        addLog(user.id, 'SYSTEM', 'BLOCKED_SUSPENDED', 'Suspended account attempted login');
+        err.textContent = 'This User ID has been suspended.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (isUserExpired(user)) {
+        addLog(user.id, 'SYSTEM', 'BLOCKED_EXPIRED', `Expired on ${user.expiry}`);
+        err.textContent = `This User ID expired on ${user.expiry}. Contact the administrator.`;
+        err.classList.remove('hidden');
+        return;
+      }
+      if (user.passcode !== pin) {
+        addLog(user.id, 'SYSTEM', 'LOGIN_FAILED', 'Incorrect passcode');
+        err.textContent = 'Incorrect passcode.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      err.classList.add('hidden');
+      currentUser = user;
+      activePeerId = null;
+      currentSessionToken = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      sessions[user.id] = currentSessionToken;
+      addLog(user.id, 'SYSTEM', 'LOGIN_SUCCESS', 'User signed in');
+
+      document.getElementById('loginGate').classList.add('hidden');
+      document.getElementById('appFrame').classList.remove('hidden');
+      document.getElementById('activeUserLabel').textContent = user.id;
+      closeActiveChat();
+      renderUserAvatar();
+      applyTheme();
+      applyBrandLogo();
+      updateInviteBadges();
+      renderChatList();
+    }
+
+    function handleLogout(reason, skipTokenDelete) {
+      if (currentUser) {
+        if (!skipTokenDelete) delete sessions[currentUser.id];
+        addLog(currentUser.id, 'SYSTEM', 'LOGOUT', reason || 'User signed out');
+      }
+      currentUser = null;
+      currentSessionToken = null;
+      closeActiveChat();
+      document.getElementById('appFrame').classList.add('hidden');
+      document.getElementById('appFrame').classList.remove('mobile-chat-open');
+      document.getElementById('loginGate').classList.remove('hidden');
+      document.getElementById('loginPasscode').value = '';
+      document.getElementById('loginError').classList.add('hidden');
+      updateMaintenanceUI();
+    }
+
+    function closeActiveChat() {
+      activePeerId = null;
+      cancelReply();
+      cancelAttach();
+      const searchBar = document.getElementById('inChatSearchBar');
+      if (searchBar) searchBar.classList.add('hidden');
+      const searchInput = document.getElementById('inChatSearchInput');
+      if (searchInput) searchInput.value = '';
+      document.getElementById('chatHeader').classList.add('hidden');
+      document.getElementById('messagesList').classList.add('hidden');
+      document.getElementById('composerWrap').classList.add('hidden');
+      document.getElementById('chatEmpty').classList.remove('hidden');
+      document.getElementById('appFrame').classList.remove('mobile-chat-open');
+      if (currentUser) renderChatList();
+    }
+
+    function handleLogout(reason, skipTokenDelete) {
+      if (currentUser) {
+        if (!skipTokenDelete) delete sessions[currentUser.id];
+        addLog(currentUser.id, 'SYSTEM', 'LOGOUT', reason || 'User signed out');
+      }
+      currentUser = null;
+      currentSessionToken = null;
+      activePeerId = null;
+      document.getElementById('appFrame').classList.add('hidden');
+      document.getElementById('appFrame').classList.remove('mobile-chat-open');
+      document.getElementById('loginGate').classList.remove('hidden');
+      document.getElementById('loginPasscode').value = '';
+      document.getElementById('loginError').classList.add('hidden');
+      updateMaintenanceUI();
+    }
+
+    function renderUserAvatar() {
+      const el = document.getElementById('railAvatar');
+      if (!currentUser || !el) return;
+      el.innerHTML = currentUser.avatar ? `<img src="${currentUser.avatar}" alt="" />` : currentUser.name.slice(0, 2).toUpperCase();
+    }
+
+    /* =====================================================================
+       SIDEBAR CHAT LIST, ANNOUNCEMENTS & MESSAGING
+       ===================================================================== */
+    function getUserAnnouncements(uid) {
+      return announcements.filter(a => a.to === 'ALL' || a.to === uid);
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.toggle('active', p.dataset.filter === f));
+      renderChatList();
+    }
+
+    function renderListEmptyCard(title, subtitle, showInviteBtn) {
+      const logoInner = brandLogo ? `<img src="${brandLogo}" alt="V-Chat Logo" />` : 'V';
+      return `
+        <div class="chat-list-empty">
+          <div class="brand-circle empty-list-logo">${logoInner}</div>
+          <div class="empty-list-title">${escapeHtml(title)}</div>
+          <div class="empty-list-sub">${escapeHtml(subtitle)}</div>
+          ${showInviteBtn ? `<button class="btn-primary" onclick="openInviteModal()">+ Send Invite</button>` : ''}
+        </div>`;
+    }
+
+    function renderChatList() {
+      if (!currentUser) return;
+      updateInviteBadges();
+      const list = document.getElementById('chatList');
+
+      if (currentFilter === 'invites') {
+        const incoming = getIncomingPending(currentUser.id);
+        const sent = getSentPending(currentUser.id);
+        if (!incoming.length && !sent.length) {
+          list.innerHTML = renderListEmptyCard(
+            'No pending invites',
+            'Send an invite using a User ID to start a private chat.',
+            true
+          );
+          return;
+        }
+        let html = `<button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="openInviteModal()">+ Send Invite</button>`;
+        if (incoming.length) {
+          html += `<div class="field-label" style="margin:6px 4px;">Incoming Requests</div>`;
+          html += incoming.map(inv => {
+            const s = users.find(u => u.id === inv.from);
+            return `<div class="invite-card"><div class="invite-row">
+              <div><div style="font-weight:600;font-size:13.5px;">${escapeHtml(s ? s.name : inv.from)}</div><div style="font-size:11px;color:var(--accent);font-family:monospace;">${escapeHtml(inv.from)}</div></div>
+              <div style="display:flex;gap:4px;">
+                <button class="btn-primary" style="padding:5px 9px;font-size:11px;" onclick="acceptInvite('${inv.id}')">Accept</button>
+                <button class="btn-danger" style="padding:5px 9px;font-size:11px;" onclick="declineInvite('${inv.id}')">Decline</button>
+              </div>
+            </div></div>`;
+          }).join('');
+        }
+        if (sent.length) {
+          html += `<div class="field-label" style="margin:10px 4px 4px;">Sent (Pending)</div>`;
+          html += sent.map(inv => `<div class="invite-card"><div class="invite-row">
+            <div><div style="font-size:13px;font-family:monospace;font-weight:600;">${escapeHtml(inv.to)}</div><span class="badge badge-warn">Pending</span></div>
+            <button class="btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="cancelSentInvite('${inv.id}')">Cancel</button>
+          </div></div>`).join('');
+        }
+        list.innerHTML = html;
+        return;
+      }
+
+      const q = document.getElementById('searchChatsInput').value.trim().toLowerCase();
+      let html = '';
+
+      // System Announcements pseudo-chat
+      const userAnns = getUserAnnouncements(currentUser.id);
+      if (userAnns.length && (!q || 'system announcements'.includes(q) || userAnns.some(a => a.text.toLowerCase().includes(q)))) {
+        const unreadAnn = userAnns.filter(a => !(a.readBy || []).includes(currentUser.id)).length;
+        if (currentFilter !== 'unread' || unreadAnn > 0) {
+          const lastA = userAnns[0];
+          html += `
+            <button class="chat-item ${activePeerId === SYS_ID ? 'active' : ''}" onclick="openChat('${SYS_ID}')">
+              <div class="avatar avatar-sys">📢</div>
+              <div class="chat-meta">
+                <div class="chat-meta-top">
+                  <span class="chat-name">System Announcements</span>
+                  <span class="chat-time">${escapeHtml(lastA.time.split(',')[1] || '')}</span>
+                </div>
+                <div class="chat-meta-top" style="margin-top:2px;">
+                  <span class="chat-preview">${escapeHtml(lastA.text)}</span>
+                  ${unreadAnn ? `<span class="unread-badge">${unreadAnn}</span>` : ''}
+                </div>
+              </div>
+            </button>`;
+        }
+      }
+
+      const acceptedPeers = getAcceptedPeers(currentUser.id);
+      const items = acceptedPeers.filter(p => {
+        const convo = messages.filter(m => (m.from === currentUser.id && m.to === p.id) || (m.from === p.id && m.to === currentUser.id));
+        if (currentFilter === 'unread' && !convo.some(m => m.from === p.id && !m.read)) return false;
+        if (q) {
+          if (!p.name.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q) && !convo.some(m => (m.text || '').toLowerCase().includes(q))) return false;
+        }
+        return true;
+      });
+
+      html += items.map(p => {
+        const convo = messages.filter(m => (m.from === currentUser.id && m.to === p.id) || (m.from === p.id && m.to === currentUser.id));
+        const last = convo[convo.length - 1];
+        const unread = convo.filter(m => m.from === p.id && !m.read).length;
+        const avatarHtml = p.avatar ? `<img src="${p.avatar}" alt="" />` : p.name.slice(0, 2).toUpperCase();
+        return `
+          <button class="chat-item ${activePeerId === p.id ? 'active' : ''}" onclick="openChat('${p.id}')">
+            <div class="avatar">${avatarHtml}</div>
+            <div class="chat-meta">
+              <div class="chat-meta-top">
+                <span class="chat-name">${escapeHtml(p.name)}</span>
+                <span class="chat-time">${last ? escapeHtml(last.time) : ''}</span>
+              </div>
+              <div class="chat-meta-top" style="margin-top:2px;">
+                <span class="chat-preview">${last ? escapeHtml(last.text || '📷 Photo') : escapeHtml(p.bio || p.id)}</span>
+                ${unread ? `<span class="unread-badge">${unread}</span>` : ''}
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+
+      if (!html) {
+        if (currentFilter === 'unread') {
+          html = renderListEmptyCard(
+            'No unread messages',
+            'You are all caught up across your connected chats.',
+            false
+          );
+        } else {
+          html = renderListEmptyCard(
+            'No accepted chats yet',
+            'Send an invite using a User ID to start chatting.',
+            true
+          );
+        }
+      }
+      list.innerHTML = html;
+    }
+
+    function updateHeaderTicker() {
+      ['peerNameWrap', 'peerStatusWrap'].forEach(wrapId => {
+        const wrap = document.getElementById(wrapId);
+        if (!wrap) return;
+        const textEl = wrap.querySelector('.ticker-text');
+        if (!textEl) return;
+        wrap.classList.remove('scrolling');
+        wrap.style.removeProperty('--ticker-dist');
+        wrap.style.removeProperty('--ticker-dur');
+        const overflow = textEl.scrollWidth - wrap.clientWidth;
+        if (overflow > 4) {
+          const dist = overflow + 12;
+          const dur = Math.max(6, Math.min(18, dist / 28 + 3.5));
+          wrap.style.setProperty('--ticker-dist', `${dist}px`);
+          wrap.style.setProperty('--ticker-dur', `${dur.toFixed(1)}s`);
+          wrap.classList.add('scrolling');
+        }
+      });
+    }
+
+    function openChat(peerId) {
+      if (!enforceActiveSession()) return;
+      activePeerId = peerId;
+
+      document.getElementById('chatHeader').classList.remove('hidden');
+      document.getElementById('chatEmpty').classList.add('hidden');
+      document.getElementById('messagesList').classList.remove('hidden');
+      document.getElementById('appFrame').classList.add('mobile-chat-open');
+
+      if (peerId === SYS_ID) {
+        announcements.forEach(a => {
+          if ((a.to === 'ALL' || a.to === currentUser.id)) {
+            if (!a.readBy) a.readBy = [];
+            if (!a.readBy.includes(currentUser.id)) a.readBy.push(currentUser.id);
+          }
+        });
+        persist();
+        document.getElementById('peerName').textContent = 'System Announcements';
+        document.getElementById('peerStatus').textContent = 'Official V-Chat Admin Broadcasts';
+        document.getElementById('peerAvatar').innerHTML = '📢';
+        document.getElementById('disconnectPeerBtn').classList.add('hidden');
+        document.getElementById('composerWrap').classList.add('hidden');
+        requestAnimationFrame(updateHeaderTicker);
+        renderChatList();
+        renderMessages();
+        return;
+      }
+
+      if (!isConnected(currentUser.id, peerId)) { toast('Connection not accepted.'); return; }
+      const peer = users.find(u => u.id === peerId);
+      if (!peer) return;
+
+      messages.forEach(m => { if (m.from === peerId && m.to === currentUser.id) m.read = true; });
+      persist();
+
+      document.getElementById('disconnectPeerBtn').classList.remove('hidden');
+      document.getElementById('composerWrap').classList.remove('hidden');
+      const isMuted = !!currentUser.muted;
+      document.getElementById('mutedBanner').classList.toggle('hidden', !isMuted);
+      document.getElementById('composerRow').classList.toggle('hidden', isMuted);
+
+      document.getElementById('peerName').textContent = peer.name;
+      document.getElementById('peerStatus').textContent = peer.active ? `${peer.id} · Connected` : 'Suspended';
+      document.getElementById('peerAvatar').innerHTML = peer.avatar ? `<img src="${peer.avatar}" alt="" />` : peer.name.slice(0, 2).toUpperCase();
+      requestAnimationFrame(updateHeaderTicker);
+
+      renderChatList();
+      renderMessages();
+    }
+
+    function closeMobileChat() { document.getElementById('appFrame').classList.remove('mobile-chat-open'); }
+
+    function toggleInChatSearch(force) {
+      const bar = document.getElementById('inChatSearchBar');
+      const show = force !== undefined ? force : bar.classList.contains('hidden');
+      bar.classList.toggle('hidden', !show);
+      if (!show) { document.getElementById('inChatSearchInput').value = ''; renderMessages(); }
+      else document.getElementById('inChatSearchInput').focus();
+    }
+
+    function renderMessages() {
+      if (!currentUser || !activePeerId) return;
+      const box = document.getElementById('messagesList');
+      const q = document.getElementById('inChatSearchInput').value.trim().toLowerCase();
+
+      if (activePeerId === SYS_ID) {
+        let anns = [...getUserAnnouncements(currentUser.id)].reverse();
+        if (q) anns = anns.filter(a => (a.text || '').toLowerCase().includes(q));
+        box.innerHTML = `<div class="date-divider">Official Announcements</div>` + anns.map(a => `
+          <div class="msg-row sys">
+            <div class="msg-bubble">
+              <div style="font-size:10.5px;color:#a5b4fc;font-weight:700;margin-bottom:4px;">V-Chat Admin</div>
+              ${a.image ? `<img src="${a.image}" class="msg-img" style="margin:0 auto 6px;" alt="announcement" />` : ''}
+              ${a.text ? `<div>${escapeHtml(a.text)}</div>` : ''}
+              <div class="msg-meta" style="justify-content:center;">${escapeHtml(a.time)}</div>
+            </div>
+          </div>`).join('');
+        box.scrollTop = box.scrollHeight;
+        return;
+      }
+
+      let convo = messages.filter(m => (m.from === currentUser.id && m.to === activePeerId) || (m.from === activePeerId && m.to === currentUser.id));
+      if (q) convo = convo.filter(m => (m.text || '').toLowerCase().includes(q));
+
+      if (!convo.length) {
+        box.innerHTML = `<div class="date-divider">${q ? 'No matching messages.' : 'No messages yet. Say hello!'}</div>`;
+        return;
+      }
+
+      const showTicks = getPrefs().readReceipts;
+      box.innerHTML = `<div class="date-divider">V-Chat Private View</div>` + convo.map(m => {
+        const isOut = m.from === currentUser.id;
+        const replyHtml = m.replyText ? `<div class="msg-reply-box">${escapeHtml(m.replyText)}</div>` : '';
+        const imgHtml = m.image ? `<img src="${m.image}" class="msg-img" alt="attachment" />` : '';
+        const reacts = m.reactions && m.reactions.length
+          ? `<div class="msg-reactions">${m.reactions.map(r => `<span class="reaction-chip">${r}</span>`).join('')}</div>`
+          : '';
+        const ticks = isOut && showTicks ? (m.read ? '✓✓' : '✓') : '';
+        return `
+          <div class="msg-row ${isOut ? 'out' : 'in'}">
+            <div class="msg-actions">
+              <button onclick="reactMsg('${m.id}','👍')">👍</button>
+              <button onclick="reactMsg('${m.id}','❤️')">❤️</button>
+              <button onclick="setReply('${m.id}')">↩</button>
+              <button onclick="copyMsg('${m.id}')">📋</button>
+              <button onclick="deleteMsg('${m.id}')">🗑</button>
+            </div>
+            <div class="msg-bubble">
+              ${replyHtml}
+              ${imgHtml}
+              <div>${escapeHtml(m.text)}</div>
+              <div class="msg-meta">
+                <span>${escapeHtml(m.time)}</span>
+                ${ticks ? `<span style="color:${m.read ? '#38bdf8' : 'inherit'}">${ticks}</span>` : ''}
+              </div>
+            </div>
+            ${reacts}
+          </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMessage() {
+      if (!enforceActiveSession() || !activePeerId || activePeerId === SYS_ID) return;
+      if (currentUser.muted) { toast('Your account is muted (Read-Only mode).'); return; }
+      if (!isConnected(currentUser.id, activePeerId)) return;
+
+      const input = document.getElementById('msgInput');
+      const text = input.value.trim();
+      if (!text && !pendingImage) return;
+
+      // Auto-moderation check
+      if (text && blockedWords.length) {
+        const lower = text.toLowerCase();
+        const hit = blockedWords.find(w => w && lower.includes(w.toLowerCase()));
+        if (hit) {
+          addLog(currentUser.id, activePeerId, 'MOD_BLOCKED_WORD', `Blocked keyword: "${hit}" in "${text.slice(0, 60)}"`);
+          toast('Message blocked: contains a restricted word.');
+          return;
+        }
+      }
+
+      messages.push({
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        from: currentUser.id,
+        to: activePeerId,
+        text,
+        image: pendingImage,
+        replyText: replyToMsg ? (replyToMsg.text || '📷 Photo') : null,
+        reactions: [],
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        date: new Date().toLocaleDateString(),
+        read: false
+      });
+      addLog(currentUser.id, activePeerId, 'MESSAGE', text || '[Image]');
+      input.value = '';
+      cancelReply();
+      cancelAttach();
+      renderChatList();
+      renderMessages();
+    }
+
+    function handleComposerKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey && getPrefs().enterToSend) { e.preventDefault(); sendMessage(); }
+    }
+
+    function setReply(id) {
+      const m = messages.find(x => x.id === id); if (!m) return;
+      replyToMsg = m;
+      document.getElementById('replyBarText').textContent = `Replying to: ${m.text || 'Photo'}`;
+      document.getElementById('replyBar').classList.remove('hidden');
+    }
+    function cancelReply() { replyToMsg = null; document.getElementById('replyBar').classList.add('hidden'); }
+    function copyMsg(id) { const m = messages.find(x => x.id === id); if (m && m.text) copyText(m.text, 'Message copied'); }
+
+    function handleImageAttach(e) {
+      if (currentUser && currentUser.muted) { toast('Account is muted.'); return; }
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { pendingImage = r.result; document.getElementById('attachBarText').textContent = `Attached: ${file.name}`; document.getElementById('attachBar').classList.remove('hidden'); };
+      r.readAsDataURL(file);
+    }
+    function cancelAttach() { pendingImage = null; document.getElementById('attachBar').classList.add('hidden'); document.getElementById('imageInput').value = ''; }
+
+    function reactMsg(id, emoji) {
+      const m = messages.find(x => x.id === id); if (!m) return;
+      if (!m.reactions) m.reactions = [];
+      m.reactions.push(emoji);
+      persist(); renderMessages();
+    }
+    function deleteMsg(id) { messages = messages.filter(m => m.id !== id); persist(); renderMessages(); renderChatList(); }
+
+    /* =====================================================================
+       HIDDEN OWNER SETUP, UNLOCK & FORGOT RECOVERY
+       ===================================================================== */
+    let logoClicks = 0, logoTimer = null;
+    function handleSecretLogoClick() {
+      logoClicks++;
+      clearTimeout(logoTimer);
+      if (logoClicks >= 5) { logoClicks = 0; openOwnerModal(); return; }
+      logoTimer = setTimeout(() => { logoClicks = 0; }, 2000);
+    }
+
+    function openOwnerModal() {
+      const isSetup = !adminCfg.passcode;
+      document.getElementById('ownerSetupForm').classList.toggle('hidden', !isSetup);
+      document.getElementById('ownerUnlockForm').classList.toggle('hidden', isSetup);
+      document.getElementById('ownerForgotForm').classList.add('hidden');
+      document.getElementById('ownerSetupError').classList.add('hidden');
+      document.getElementById('ownerAuthError').classList.add('hidden');
+      document.getElementById('ownerRecoverError').classList.add('hidden');
+
+      if (isSetup) {
+        tempSetupCode = genRecoveryCode();
+        document.getElementById('setupRecoveryCodeText').textContent = tempSetupCode;
+        document.getElementById('ownerModalTitle').textContent = 'First-Time Owner Setup';
+        document.getElementById('ownerModalDesc').textContent = 'Set your private passcode, recovery email, and save your backup recovery code.';
+      } else {
+        document.getElementById('ownerModalTitle').textContent = 'Owner Verification';
+        document.getElementById('ownerModalDesc').textContent = 'Enter your private passcode to open the V-Chat Control Center.';
+        document.getElementById('ownerPassInput').value = '';
+      }
+      document.getElementById('ownerAuthModal').classList.remove('hidden');
+    }
+
+    function closeOwnerModal() { document.getElementById('ownerAuthModal').classList.add('hidden'); }
+
+    function handleOwnerSetup(e) {
+      e.preventDefault();
+      const pass = document.getElementById('setupPassInput').value.trim();
+      const conf = document.getElementById('setupPassConfirm').value.trim();
+      const email = document.getElementById('setupRecoveryEmail').value.trim();
+      const err = document.getElementById('ownerSetupError');
+
+      if (pass.length < 4) { err.textContent = 'Passcode must be at least 4 characters.'; err.classList.remove('hidden'); return; }
+      if (pass !== conf) { err.textContent = 'Passcodes do not match.'; err.classList.remove('hidden'); return; }
+      if (!email) { err.textContent = 'Recovery email is required.'; err.classList.remove('hidden'); return; }
+
+      adminCfg.passcode = pass;
+      adminCfg.recoveryEmail = email;
+      adminCfg.recoveryCode = tempSetupCode;
+      persist();
+      closeOwnerModal();
+      openAdminOverlay();
+    }
+
+    function handleOwnerUnlock(e) {
+      e.preventDefault();
+      const val = document.getElementById('ownerPassInput').value.trim();
+      const err = document.getElementById('ownerAuthError');
+      if (val !== adminCfg.passcode) {
+        err.textContent = 'Incorrect owner passcode.';
+        err.classList.remove('hidden');
+        return;
+      }
+      closeOwnerModal();
+      openAdminOverlay();
+    }
+
+    function showOwnerForgotForm() {
+      document.getElementById('ownerUnlockForm').classList.add('hidden');
+      document.getElementById('ownerForgotForm').classList.remove('hidden');
+      document.getElementById('ownerRecoverError').classList.add('hidden');
+      document.getElementById('ownerModalTitle').textContent = 'Recover Owner Passcode';
+      document.getElementById('ownerModalDesc').textContent = 'Verify with your saved Recovery Email and Backup Recovery Code.';
+    }
+
+    function handleOwnerRecover(e) {
+      e.preventDefault();
+      const email = document.getElementById('recoverEmail').value.trim().toLowerCase();
+      const code = document.getElementById('recoverCode').value.trim().toUpperCase();
+      const newPass = document.getElementById('recoverNewPass').value.trim();
+      const err = document.getElementById('ownerRecoverError');
+
+      if (email !== (adminCfg.recoveryEmail || '').toLowerCase() || code !== (adminCfg.recoveryCode || '').toUpperCase()) {
+        err.textContent = 'Recovery email or backup code does not match.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (newPass.length < 4) {
+        err.textContent = 'New passcode must be at least 4 characters.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      adminCfg.passcode = newPass;
+      adminCfg.recoveryCode = genRecoveryCode(); // Rotate backup code
+      persist();
+      addLog('OWNER', 'SECURITY', 'PASSCODE_RECOVERED', 'Passcode reset & recovery code rotated');
+      closeOwnerModal();
+      openAdminOverlay();
+      toast(`Passcode reset! New backup code: ${adminCfg.recoveryCode}`);
+    }
+
+    function openAdminOverlay() {
+      captureAdminSnapshot();
+      document.getElementById('adminOverlay').classList.remove('hidden');
+      addLog('OWNER', 'SYSTEM', 'PANEL_OPEN', 'Owner control center unlocked');
+      renderAdminAll();
+    }
+    function closeAdminPanel() {
+      if (adminDirty) {
+        openConfirmModal(
+          'Unsaved Changes',
+          'You have unsaved changes in the Admin Panel. Close without saving and discard them?',
+          () => {
+            restoreAdminSnapshot();
+            document.getElementById('adminOverlay').classList.add('hidden');
+            toast('Changes discarded');
+          }
+        );
+        return;
+      }
+      document.getElementById('adminOverlay').classList.add('hidden');
+    }
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('.admin-tabs .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      ['overview', 'users', 'invites', 'inspector', 'search', 'moderation', 'audit', 'settings'].forEach(t => {
+        document.getElementById(`atab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      renderAdminAll();
+    }
+
+    function renderAdminAll() {
+      // Overview KPIs
+      const onlineCount = Object.keys(sessions).filter(uid => users.some(u => u.id === uid && u.active)).length;
+      const mutedCount = users.filter(u => u.muted).length;
+      const inactiveCount = users.filter(u => !u.active || isUserExpired(u)).length;
+      const pendingInv = invites.filter(i => i.status === 'pending').length;
+      const acceptedInv = invites.filter(i => i.status === 'accepted').length;
+      const blockedCount = logs.filter(l => l.action.startsWith('BLOCKED_') || l.action === 'MOD_BLOCKED_WORD' || l.action === 'LOGIN_FAILED').length;
+
+      document.getElementById('kpiUsers').textContent = users.length;
+      document.getElementById('kpiOnline').textContent = onlineCount;
+      document.getElementById('kpiMuted').textContent = mutedCount;
+      document.getElementById('kpiInactive').textContent = inactiveCount;
+      document.getElementById('kpiPendingInv').textContent = pendingInv;
+      document.getElementById('kpiAcceptedInv').textContent = acceptedInv;
+      document.getElementById('kpiMsgs').textContent = messages.length;
+      document.getElementById('kpiBlocked').textContent = blockedCount;
+      document.getElementById('overviewStatusText').textContent = adminCfg.maintenance
+        ? 'Maintenance Mode is ON — non-admin users are currently blocked.'
+        : `System Online · ${blockedWords.length} blocked keyword(s) active · ${announcements.length} announcement(s) sent.`;
+
+      // Settings sync
+      document.getElementById('adminMaintenance').checked = !!adminCfg.maintenance;
+      document.getElementById('adminAllowCust').checked = !!adminCfg.allowCustomize;
+      document.getElementById('adminRecEmailInput').value = adminCfg.recoveryEmail || '';
+      document.getElementById('adminRecCodeDisplay').textContent = adminCfg.recoveryCode || 'NOT SET';
+
+      renderAdminUsers();
+      populateAdminDropdowns();
+      renderAdminInvites();
+      renderInspector();
+      renderGlobalSearch();
+      renderBlockedWords();
+      renderAuditTable();
+    }
+
+    /* ---- Users & Access Control ---- */
+    function generateRandomCreds() {
+      document.getElementById('newUserId').value = 'USR-' + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('newUserPass').value = String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function adminCreateUser(e) {
+      e.preventDefault();
+      let id = document.getElementById('newUserId').value.trim().toUpperCase();
+      if (!id) id = 'USR-' + Math.floor(1000 + Math.random() * 9000);
+      if (users.some(u => u.id.toLowerCase() === id.toLowerCase())) { toast('User ID already exists'); return; }
+      const name = document.getElementById('newUserName').value.trim();
+      const passcode = document.getElementById('newUserPass').value.trim();
+      const expiry = document.getElementById('newUserExpiry').value || '';
+      const inviteLimit = Math.max(0, Number(document.getElementById('newUserInvLimit').value || 0));
+      const bio = document.getElementById('newUserBio').value.trim();
+
+      users.push({ id, name, passcode, bio, active: true, muted: false, expiry, inviteLimit, avatar: '' });
+      addLog('OWNER', id, 'CREATE_USER', `Created ${name} (Limit: ${inviteLimit || '∞'})`);
+      e.target.reset();
+      renderAdminAll();
+      toast(`Created ${id}`);
+    }
+
+    function renderAdminUsers() {
+      const tb = document.getElementById('adminUsersTable');
+      if (!users.length) { tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:20px;">No User IDs created yet.</td></tr>`; return; }
+      tb.innerHTML = users.map(u => {
+        const pin = revealedPins[u.id] ? escapeHtml(u.passcode) : '••••';
+        const expired = isUserExpired(u);
+        const statusBadge = !u.active
+          ? `<span class="badge badge-off">Suspended</span>`
+          : expired
+            ? `<span class="badge badge-off">Expired</span>`
+            : u.muted
+              ? `<span class="badge badge-warn">Muted</span>`
+              : `<span class="badge badge-ok">Active</span>`;
+        const onlineDot = sessions[u.id] ? `<span class="badge badge-info" style="margin-left:4px;">Online</span>` : '';
+        return `
+          <tr>
+            <td style="font-family:monospace;font-weight:600;white-space:nowrap;">${escapeHtml(u.id)}${onlineDot}</td>
+            <td>${escapeHtml(u.name)}</td>
+            <td style="font-family:monospace;white-space:nowrap;">${pin} <button onclick="togglePin('${u.id}')" style="color:var(--accent);margin-left:4px;">👁</button></td>
+            <td>${statusBadge}</td>
+            <td style="font-size:11.5px;white-space:nowrap;">${u.expiry ? escapeHtml(u.expiry) : 'Never'}</td>
+            <td style="font-size:11.5px;">${u.inviteLimit > 0 ? `${getUserSentInviteCount(u.id)}/${u.inviteLimit}` : '∞'}</td>
+            <td style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn-ghost" style="padding:4px 7px;font-size:11px;" onclick="copyCreds('${u.id}')">Copy</button>
+              <button class="btn-ghost" style="padding:4px 7px;font-size:11px;" onclick="resetUserPin('${u.id}')">Reset PIN</button>
+              <button class="btn-warn" style="padding:4px 7px;font-size:11px;" onclick="toggleMuteUser('${u.id}')">${u.muted ? 'Unmute' : 'Mute'}</button>
+              <button class="btn-ghost" style="padding:4px 7px;font-size:11px;" onclick="toggleSuspend('${u.id}')">${u.active ? 'Suspend' : 'Activate'}</button>
+              <button class="btn-warn" style="padding:4px 7px;font-size:11px;" onclick="forceLogoutUser('${u.id}')">Kill Session</button>
+              <button class="btn-danger" style="padding:4px 7px;font-size:11px;" onclick="deleteUser('${u.id}')">Delete</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function togglePin(id) { revealedPins[id] = !revealedPins[id]; renderAdminUsers(); }
+    function copyCreds(id) { const u = users.find(x => x.id === id); if (u) copyText(`V-Chat Login\nUser ID: ${u.id}\nPasscode: ${u.passcode}`, `Copied ${id}`); }
+    function resetUserPin(id) {
+      const u = users.find(x => x.id === id); if (!u) return;
+      u.passcode = String(Math.floor(1000 + Math.random() * 9000));
+      revealedPins[id] = true;
+      addLog('OWNER', id, 'RESET_PIN', 'Passcode regenerated');
+      renderAdminUsers();
+      toast(`New PIN for ${id}: ${u.passcode}`);
+    }
+    function toggleMuteUser(id) {
+      const u = users.find(x => x.id === id); if (!u) return;
+      u.muted = !u.muted;
+      addLog('OWNER', id, u.muted ? 'MUTE_USER' : 'UNMUTE_USER', u.muted ? 'Set to Read-Only' : 'Unmuted');
+      if (currentUser && currentUser.id === id && activePeerId && activePeerId !== SYS_ID) openChat(activePeerId);
+      renderAdminAll();
+    }
+    function toggleSuspend(id) {
+      const u = users.find(x => x.id === id); if (!u) return;
+      u.active = !u.active;
+      if (!u.active) delete sessions[id];
+      addLog('OWNER', id, u.active ? 'ACTIVATE' : 'SUSPEND', 'Status toggled');
+      renderAdminAll();
+    }
+    function forceLogoutUser(id) {
+      delete sessions[id];
+      addLog('OWNER', id, 'FORCE_LOGOUT', 'Terminated active session');
+      if (currentUser && currentUser.id === id) handleLogout('Session killed by admin', true);
+      renderAdminAll();
+      toast(`Force-logged out ${id}`);
+    }
+    function deleteUser(id) {
+      openConfirmModal('Delete User', `Delete ${id} and all their invites & messages?`, () => {
+        users = users.filter(u => u.id !== id);
+        invites = invites.filter(i => i.from !== id && i.to !== id);
+        messages = messages.filter(m => m.from !== id && m.to !== id);
+        delete sessions[id];
+        addLog('OWNER', id, 'DELETE_USER', 'Removed user & related data');
+        renderAdminAll();
+        renderChatList();
+      });
+    }
+
+    /* ---- Dropdowns, Invites & Force Connect ---- */
+    function populateAdminDropdowns() {
+      const opts = users.map(u => `<option value="${u.id}">${escapeHtml(u.name)} (${u.id})</option>`).join('');
+      const fallback = `<option value="">No users</option>`;
+      ['fcUserA', 'fcUserB', 'inspUserA', 'inspUserB'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = opts || fallback;
+        if (prev && users.some(u => u.id === prev)) el.value = prev;
+        else if (idx % 2 === 1 && users.length > 1) el.selectedIndex = 1;
+      });
+      const bSel = document.getElementById('broadcastTarget');
+      const prevB = bSel.value;
+      bSel.innerHTML = `<option value="ALL">ALL Active Users</option>` + opts;
+      if (prevB) bSel.value = prevB;
+
+      const wpSel = document.getElementById('adminWpUser');
+      if (wpSel) {
+        const prevW = wpSel.value;
+        wpSel.innerHTML = opts || fallback;
+        if (prevW && users.some(u => u.id === prevW)) wpSel.value = prevW;
+        syncAdminWpUI();
+      }
+    }
+
+    /* ---- Per-User Wallpaper Management (Admin Only) ---- */
+    function getSelectedWpUserId() {
+      const sel = document.getElementById('adminWpUser');
+      return sel ? sel.value : '';
+    }
+
+    function syncAdminWpUI() {
+      const uid = getSelectedWpUserId();
+      const dimInput = document.getElementById('adminWpDim');
+      const dimVal = document.getElementById('adminWpDimVal');
+      if (!uid || !dimInput || !dimVal) return;
+      const p = { ...DEFAULT_PREFS, ...(allPrefs[uid] || {}) };
+      const pct = Math.round((p.wallpaperDim || 0) * 100);
+      dimInput.value = pct;
+      dimVal.textContent = pct;
+    }
+
+    function adminSetUserWallpaper(style) {
+      const uid = getSelectedWpUserId();
+      if (!uid) { toast('Select a User ID first'); return; }
+      allPrefs[uid] = { ...DEFAULT_PREFS, ...(allPrefs[uid] || {}), wallpaper: style };
+      markAdminDirty();
+      addLog('OWNER', uid, 'WALLPAPER_SET', `Preset staged: ${style}`);
+      toast(`Wallpaper staged for ${uid} — click Save & Apply Changes`);
+    }
+
+    function adminUploadUserWallpaper(e) {
+      const file = e.target.files[0];
+      const uid = getSelectedWpUserId();
+      if (!file) return;
+      if (!uid) { toast('Select a User ID first'); e.target.value = ''; return; }
+      const r = new FileReader();
+      r.onload = () => {
+        allPrefs[uid] = {
+          ...DEFAULT_PREFS,
+          ...(allPrefs[uid] || {}),
+          wallpaper: 'custom',
+          wallpaperCustom: r.result
+        };
+        markAdminDirty();
+        addLog('OWNER', uid, 'WALLPAPER_UPLOAD', 'Custom image staged');
+        toast(`Custom wallpaper staged for ${uid} — click Save & Apply Changes`);
+        e.target.value = '';
+      };
+      r.readAsDataURL(file);
+    }
+
+    function adminSetUserWallpaperDim(pct) {
+      const uid = getSelectedWpUserId();
+      const dimVal = document.getElementById('adminWpDimVal');
+      if (dimVal) dimVal.textContent = pct;
+      if (!uid) return;
+      allPrefs[uid] = { ...DEFAULT_PREFS, ...(allPrefs[uid] || {}), wallpaperDim: pct / 100 };
+      markAdminDirty();
+    }
+
+    function adminResetUserWallpaper() {
+      const uid = getSelectedWpUserId();
+      if (!uid) { toast('Select a User ID first'); return; }
+      allPrefs[uid] = {
+        ...DEFAULT_PREFS,
+        ...(allPrefs[uid] || {}),
+        wallpaper: 'doodle',
+        wallpaperCustom: '',
+        wallpaperDim: 0
+      };
+      syncAdminWpUI();
+      markAdminDirty();
+      addLog('OWNER', uid, 'WALLPAPER_RESET', 'Reset staged');
+      toast(`Wallpaper reset staged for ${uid} — click Save & Apply Changes`);
+    }
+
+    function adminForceConnect() {
+      const a = document.getElementById('fcUserA').value;
+      const b = document.getElementById('fcUserB').value;
+      if (!a || !b || a === b) { toast('Select two different User IDs'); return; }
+      if (isConnected(a, b)) { toast('Already connected'); return; }
+      invites = invites.filter(i => !((i.from === a && i.to === b) || (i.from === b && i.to === a)));
+      invites.unshift({ id: 'inv_fc_' + Date.now(), from: a, to: b, status: 'accepted', time: new Date().toLocaleString() });
+      addLog('OWNER', `${a} ↔ ${b}`, 'FORCE_CONNECT', 'Admin connected users directly');
+      renderAdminAll();
+      if (currentUser) renderChatList();
+      toast(`Connected ${a} and ${b}`);
+    }
+
+    function adminForceDisconnect() {
+      const a = document.getElementById('fcUserA').value;
+      const b = document.getElementById('fcUserB').value;
+      if (!a || !b || a === b) { toast('Select two different User IDs'); return; }
+      invites = invites.filter(i => !((i.from === a && i.to === b) || (i.from === b && i.to === a)));
+      addLog('OWNER', `${a} ↔ ${b}`, 'FORCE_DISCONNECT', 'Admin removed connection');
+      renderAdminAll();
+      if (currentUser) renderChatList();
+      toast(`Disconnected ${a} and ${b}`);
+    }
+
+    function renderAdminInvites() {
+      const tb = document.getElementById('adminInvitesTable');
+      if (!invites.length) { tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No invites recorded.</td></tr>`; return; }
+      tb.innerHTML = invites.map(i => {
+        const cls = i.status === 'accepted' ? 'badge-ok' : (i.status === 'pending' ? 'badge-warn' : 'badge-off');
+        return `
+          <tr>
+            <td style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(i.time)}</td>
+            <td style="font-family:monospace;">${escapeHtml(i.from)}</td>
+            <td style="font-family:monospace;">${escapeHtml(i.to)}</td>
+            <td><span class="badge ${cls}">${i.status}</span></td>
+            <td><button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteInvite('${i.id}')">Remove</button></td>
+          </tr>`;
+      }).join('');
+    }
+    function adminDeleteInvite(id) { invites = invites.filter(i => i.id !== id); persist(); renderAdminAll(); if (currentUser) renderChatList(); }
+
+    /* ---- Conversation Inspector ---- */
+    function renderInspector() {
+      const a = document.getElementById('inspUserA').value;
+      const b = document.getElementById('inspUserB').value;
+      const box = document.getElementById('inspectorChat');
+      if (!a || !b || a === b) { box.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Select two different User IDs.</div>`; return; }
+      const convo = messages.filter(m => (m.from === a && m.to === b) || (m.from === b && m.to === a));
+      if (!convo.length) { box.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">No messages between ${a} and ${b}.</div>`; return; }
+      box.innerHTML = convo.map(m => `
+        <div class="msg-row ${m.from === a ? 'out' : 'in'}" style="max-width:85%;">
+          <div class="msg-bubble">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:3px;">
+              <span style="font-size:10.5px;color:var(--accent);font-family:monospace;">${m.from} → ${m.to}</span>
+              <button onclick="adminDeleteMessage('${m.id}')" style="font-size:11px;color:#fda4af;">🗑 Delete</button>
+            </div>
+            <div>${escapeHtml(m.text || '📷 Photo')}</div>
+            <div class="msg-meta">${escapeHtml(m.time)}</div>
+          </div>
+        </div>`).join('');
+    }
+
+    function adminDeleteMessage(id) {
+      messages = messages.filter(m => m.id !== id);
+      addLog('OWNER', id, 'DELETE_MSG', 'Deleted message from inspector');
+      renderAdminAll();
+      if (currentUser && activePeerId) renderMessages();
+    }
+
+    function adminClearConversation() {
+      const a = document.getElementById('inspUserA').value;
+      const b = document.getElementById('inspUserB').value;
+      if (!a || !b || a === b) return;
+      openConfirmModal('Clear Conversation', `Delete ALL messages between ${a} and ${b}?`, () => {
+        messages = messages.filter(m => !((m.from === a && m.to === b) || (m.from === b && m.to === a)));
+        addLog('OWNER', `${a} ↔ ${b}`, 'CLEAR_CHAT', 'Cleared entire conversation');
+        renderAdminAll();
+        if (currentUser && activePeerId) renderMessages();
+      });
+    }
+
+    /* ---- Global Search ---- */
+    function renderGlobalSearch() {
+      const q = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+      const tb = document.getElementById('globalSearchTable');
+      const matches = q ? messages.filter(m => (m.text || '').toLowerCase().includes(q)) : messages.slice(-25).reverse();
+      if (!matches.length) { tb.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:18px;">No matching messages.</td></tr>`; return; }
+      tb.innerHTML = matches.map(m => `
+        <tr>
+          <td style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(m.time)}</td>
+          <td style="font-family:monospace;white-space:nowrap;">${escapeHtml(m.from)} → ${escapeHtml(m.to)}</td>
+          <td>${escapeHtml(m.text || '[Image]')}</td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="jumpToInspector('${m.from}','${m.to}')">Inspect</button>
+            <button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteMessage('${m.id}')">Delete</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function jumpToInspector(a, b) {
+      document.getElementById('inspUserA').value = a;
+      document.getElementById('inspUserB').value = b;
+      const btn = document.querySelector('.admin-tabs [data-atab="inspector"]');
+      switchAdminTab('inspector', btn);
+    }
+
+    /* ---- Broadcast & Blocked Words ---- */
+    function handleBroadcastImageAttach(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        pendingBroadcastImage = r.result;
+        document.getElementById('broadcastImageName').textContent = file.name;
+        document.getElementById('broadcastImagePreview').src = pendingBroadcastImage;
+        document.getElementById('broadcastImagePreviewWrap').classList.remove('hidden');
+        document.getElementById('broadcastImageClearBtn').classList.remove('hidden');
+      };
+      r.readAsDataURL(file);
+    }
+
+    function cancelBroadcastImage() {
+      pendingBroadcastImage = null;
+      document.getElementById('broadcastImageInput').value = '';
+      document.getElementById('broadcastImageName').textContent = '';
+      document.getElementById('broadcastImagePreview').src = '';
+      document.getElementById('broadcastImagePreviewWrap').classList.add('hidden');
+      document.getElementById('broadcastImageClearBtn').classList.add('hidden');
+    }
+
+    function sendBroadcast(e) {
+      e.preventDefault();
+      const to = document.getElementById('broadcastTarget').value;
+      const text = document.getElementById('broadcastText').value.trim();
+      if (!text && !pendingBroadcastImage) {
+        toast('Enter announcement text or attach an image.');
+        return;
+      }
+      announcements.unshift({
+        id: 'ann_' + Date.now(),
+        to,
+        text,
+        image: pendingBroadcastImage || null,
+        time: new Date().toLocaleString(),
+        readBy: []
+      });
+      addLog('OWNER', to, 'BROADCAST', text ? text.slice(0, 80) : '[Image]');
+      document.getElementById('broadcastText').value = '';
+      cancelBroadcastImage();
+      renderAdminAll();
+      if (currentUser) renderChatList();
+      toast('Announcement sent');
+    }
+
+    function addBlockedWords(e) {
+      e.preventDefault();
+      const raw = document.getElementById('blockedWordInput').value;
+      raw.split(',').map(w => w.trim().toLowerCase()).filter(Boolean).forEach(w => {
+        if (!blockedWords.includes(w)) blockedWords.push(w);
+      });
+      document.getElementById('blockedWordInput').value = '';
+      addLog('OWNER', 'MODERATION', 'ADD_BLOCKED_WORD', raw);
+      renderBlockedWords();
+    }
+
+    function removeBlockedWord(w) {
+      blockedWords = blockedWords.filter(x => x !== w);
+      persist();
+      renderBlockedWords();
+    }
+
+    function renderBlockedWords() {
+      const box = document.getElementById('blockedWordsList');
+      box.innerHTML = blockedWords.length
+        ? blockedWords.map(w => `<span class="word-tag">${escapeHtml(w)} <button onclick="removeBlockedWord('${escapeHtml(w)}')" style="color:#fda4af;font-weight:700;">✕</button></span>`).join('')
+        : `<span style="font-size:12.5px;color:var(--text-muted);">No blocked keywords configured.</span>`;
+    }
+
+    /* ---- Login Audit & Activity Feed ---- */
+    function setAuditView(view) {
+      currentAuditView = view;
+      document.getElementById('auditBtnLogin').classList.toggle('active', view === 'login');
+      document.getElementById('auditBtnAll').classList.toggle('active', view === 'all');
+      renderAuditTable();
+    }
+
+    function getFilteredLogs() {
+      const q = document.getElementById('logSearchInput').value.trim().toLowerCase();
+      return logs.filter(l => {
+        if (currentAuditView === 'login' && !LOGIN_EVENTS.has(l.action)) return false;
+        if (q && !`${l.actor} ${l.target} ${l.action} ${l.detail}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderAuditTable() {
+      const list = getFilteredLogs();
+      const tb = document.getElementById('adminAuditTable');
+      if (!list.length) { tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No logs found.</td></tr>`; return; }
+      tb.innerHTML = list.map(l => `
+        <tr>
+          <td style="white-space:nowrap;font-size:11px;color:var(--text-muted);">${escapeHtml(l.time)}</td>
+          <td style="font-family:monospace;">${escapeHtml(l.actor)}</td>
+          <td style="font-family:monospace;">${escapeHtml(l.target)}</td>
+          <td><span class="badge ${l.action.includes('FAIL') || l.action.includes('BLOCK') ? 'badge-off' : 'badge-info'}">${escapeHtml(l.action)}</span></td>
+          <td>${escapeHtml(l.detail)}</td>
+        </tr>`).join('');
+    }
+
+    function exportLogs(fmt) {
+      const list = getFilteredLogs();
+      const content = fmt === 'json'
+        ? JSON.stringify(list, null, 2)
+        : 'Time,Actor,Target,Event,Detail\n' + list.map(l => `"${l.time}","${l.actor}","${l.target}","${l.action}","${String(l.detail).replace(/"/g,'""')}"`).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: fmt === 'json' ? 'application/json' : 'text/csv' }));
+      a.download = `v-chat-${currentAuditView}-logs.${fmt}`;
+      a.click();
+    }
+
+    /* ---- Settings, Recovery & Backup ---- */
+    function toggleMaintenance(val) {
+      adminCfg.maintenance = val;
+      markAdminDirty();
+      toast(val ? 'Maintenance Mode staged (ON) — click Save & Apply' : 'Maintenance Mode staged (OFF) — click Save & Apply');
+    }
+
+    function toggleAllowCustomize(val) {
+      adminCfg.allowCustomize = val;
+      markAdminDirty();
+      toast(val ? 'Customization unlock staged — click Save & Apply' : 'Customization lock staged — click Save & Apply');
+    }
+
+    function changeAdminPasscode(e) {
+      e.preventDefault();
+      const curr = document.getElementById('adminCurrPass').value.trim();
+      const np = document.getElementById('adminNewPass').value.trim();
+      if (curr !== adminCfg.passcode) { toast('Current passcode is incorrect'); return; }
+      if (np.length < 4) { toast('Minimum 4 characters required'); return; }
+      adminCfg.passcode = np;
+      persist();
+      addLog('OWNER', 'SECURITY', 'PASSCODE_CHANGED', 'Owner passcode updated');
+      e.target.reset();
+      toast('Owner passcode updated');
+    }
+
+    function updateRecoveryEmail() {
+      const em = document.getElementById('adminRecEmailInput').value.trim();
+      if (!em) return;
+      adminCfg.recoveryEmail = em;
+      persist();
+      addLog('OWNER', 'SECURITY', 'RECOVERY_EMAIL', 'Updated recovery email');
+      toast('Recovery email saved');
+    }
+
+    function regenerateRecoveryCode() {
+      adminCfg.recoveryCode = genRecoveryCode();
+      persist();
+      document.getElementById('adminRecCodeDisplay').textContent = adminCfg.recoveryCode;
+      addLog('OWNER', 'SECURITY', 'RECOVERY_CODE', 'Regenerated backup recovery code');
+      toast('New backup recovery code generated');
+    }
+
+    function downloadFullBackup() {
+      const snapshot = {
+        version: 'vchat_v7',
+        exportedAt: new Date().toISOString(),
+        adminCfg, users, invites, messages, announcements, blockedWords, logs, allPrefs, brandLogo
+      };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' }));
+      a.download = `v-chat-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      toast('Full backup downloaded');
+    }
+
+    function restoreFullBackup(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          openConfirmModal('Restore Full Backup', 'Replace all current V-Chat data with this backup file?', () => {
+            if (data.adminCfg) adminCfg = data.adminCfg;
+            if (Array.isArray(data.users)) users = data.users;
+            if (Array.isArray(data.invites)) invites = data.invites;
+            if (Array.isArray(data.messages)) messages = data.messages;
+            if (Array.isArray(data.announcements)) announcements = data.announcements;
+            if (Array.isArray(data.blockedWords)) blockedWords = data.blockedWords;
+            if (Array.isArray(data.logs)) logs = data.logs;
+            if (data.allPrefs) allPrefs = data.allPrefs;
+            brandLogo = data.brandLogo || '';
+            persist();
+            applyBrandLogo();
+            applyTheme();
+            renderAdminAll();
+            toast('Backup restored successfully');
+          });
+        } catch { toast('Invalid backup JSON file'); }
+      };
+      r.readAsText(file);
+      e.target.value = '';
+    }
+
+    function clearAdminLogs() {
+      openConfirmModal('Clear Logs', 'Delete all activity and audit logs?', () => {
+        logs = []; persist(); renderAdminAll(); toast('Logs cleared');
+      });
+    }
+
+    function applyAllAdminChanges() {
+      persist();
+      captureAdminSnapshot();
+      applyBrandLogo();
+      updateMaintenanceUI();
+      if (currentUser) {
+        applyTheme();
+        updateInviteBadges();
+        renderChatList();
+        if (activePeerId) renderMessages();
+      }
+      renderAdminAll();
+      addLog('OWNER', 'SYSTEM', 'APPLY_CHANGES', 'Saved and applied all admin changes');
+      toast('All Admin changes saved & applied!');
+    }
+
+    function confirmWipeAll() {
+      openConfirmModal('Wipe All Data', 'Permanently delete ALL users, chats, invites, logs, and settings?', () => {
+        [K_ADMIN, K_USERS, K_INVITES, K_MSGS, K_ANN, K_BLOCKED, K_LOGS, K_PREFS, K_LOGO, K_SESSIONS].forEach(k => localStorage.removeItem(k));
+        location.reload();
+      });
+    }
+
+    /* =====================================================================
+       INIT & CROSS-TAB REAL-TIME SYNC
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      applyBrandLogo();
+      updateMaintenanceUI();
+
+      document.getElementById('loginLogoBtn').addEventListener('click', handleSecretLogoClick);
+      document.getElementById('sidebarLogoBtn').addEventListener('click', handleSecretLogoClick);
+      document.getElementById('emptyStateLogo').addEventListener('click', handleSecretLogoClick);
+
+      window.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+          e.preventDefault();
+          openOwnerModal();
+          return;
+        }
+        if (e.key === 'Escape' && currentUser && activePeerId) {
+          const anyOverlayOpen = ['inviteModal', 'ownerAuthModal', 'customizerDrawer', 'adminOverlay', 'confirmModal']
+            .some(id => !document.getElementById(id).classList.contains('hidden'));
+          if (!anyOverlayOpen) {
+            e.preventDefault();
+            closeActiveChat();
+          }
+        }
+      });
+
+      window.addEventListener('storage', e => {
+        if (!e.key || !e.key.startsWith('vchat_v7_')) return;
+        adminCfg      = loadJSON(K_ADMIN, { ...DEFAULT_ADMIN });
+        users         = loadJSON(K_USERS, []);
+        invites       = loadJSON(K_INVITES, []);
+        messages      = loadJSON(K_MSGS, []);
+        announcements = loadJSON(K_ANN, []);
+        blockedWords  = loadJSON(K_BLOCKED, []);
+        logs          = loadJSON(K_LOGS, []);
+        allPrefs      = loadJSON(K_PREFS, {});
+        sessions      = loadJSON(K_SESSIONS, {});
+        brandLogo     = localStorage.getItem(K_LOGO) || '';
+        applyBrandLogo();
+        updateMaintenanceUI();
+        if (currentUser && enforceActiveSession()) {
+          updateInviteBadges();
+          renderChatList();
+          if (activePeerId) renderMessages();
+          if (!document.getElementById('inviteModal').classList.contains('hidden')) renderInviteLists();
+        }
+        if (!document.getElementById('adminOverlay').classList.contains('hidden')) {
+          renderAdminAll();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (activePeerId) updateHeaderTicker();
+      });
+
+      if (window.location.hash === '#admin') openOwnerModal();
+
+      // Start Firebase Firestore real-time listener
+      startFirestoreListener();
+
+      // Interactive Mouse-Movement Glowing Effects
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const glowEl = document.getElementById('cursorGlow');
+      const welcomeHalo = document.querySelector('.welcome-logo-glow');
+
+      if (!prefersReduced && isFinePointer && glowEl) {
+        let targetX = -999, targetY = -999;
+        let currentX = -999, currentY = -999;
+        let rafId = null;
+
+        function animateGlow() {
+          currentX += (targetX - currentX) * 0.14;
+          currentY += (targetY - currentY) * 0.14;
+          glowEl.style.transform = `translate3d(${currentX - 260}px, ${currentY - 260}px, 0)`;
+          if (Math.abs(targetX - currentX) > 0.3 || Math.abs(targetY - currentY) > 0.3) {
+            rafId = requestAnimationFrame(animateGlow);
+          } else {
+            rafId = null;
+          }
+        }
+
+        window.addEventListener('mousemove', e => {
+          targetX = e.clientX;
+          targetY = e.clientY;
+          glowEl.classList.add('active');
+          if (!rafId) rafId = requestAnimationFrame(animateGlow);
+
+          // Update cursor-tracking glow coordinates on hovered glass elements
+          const tracked = e.target.closest('.glow-track, .chat-item, .btn-primary, .btn-ghost');
+          if (tracked) {
+            const rect = tracked.getBoundingClientRect();
+            tracked.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            tracked.style.setProperty('--my', `${e.clientY - rect.top}px`);
+          }
+
+          // Subtle reactive shift on the Welcome Screen circular Brand Logo halo
+          if (welcomeHalo && !document.getElementById('chatEmpty').classList.contains('hidden')) {
+            const wRect = welcomeHalo.parentElement.getBoundingClientRect();
+            const dx = (e.clientX - (wRect.left + wRect.width / 2)) / 22;
+            const dy = (e.clientY - (wRect.top + wRect.height / 2)) / 22;
+            const clamp = v => Math.max(-18, Math.min(18, v));
+            welcomeHalo.style.setProperty('--halo-x', `${clamp(dx)}px`);
+            welcomeHalo.style.setProperty('--halo-y', `${clamp(dy)}px`);
+          }
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', () => {
+          glowEl.classList.remove('active');
+          if (welcomeHalo) {
+            welcomeHalo.style.setProperty('--halo-x', '0px');
+            welcomeHalo.style.setProperty('--halo-y', '0px');
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

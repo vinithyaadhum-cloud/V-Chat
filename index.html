@@ -114,31 +114,16 @@
     /* =====================================================================
        2. RESET & BASE
        ===================================================================== */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
+      width: 100%; height: 100%; overflow: hidden;
       font-family: var(--font-family);
-      background: var(--bg-base);
-      color: var(--text-main);
+      background: var(--bg-base); color: var(--text-main);
       -webkit-font-smoothing: antialiased;
     }
-
-    button, input, textarea, select {
-      font-family: inherit;
-      color: inherit;
-    }
-
+    button, input, textarea, select { font-family: inherit; color: inherit; }
     button { cursor: pointer; border: none; background: none; }
-
     .hidden { display: none !important; }
-
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
@@ -148,1166 +133,462 @@
        3. ANIMATED MESH GRADIENT BACKDROP
        ===================================================================== */
     .mesh-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
       background: radial-gradient(circle at 18% 22%, var(--bg-orb-1), transparent 55%),
                   radial-gradient(circle at 82% 28%, var(--bg-orb-3), transparent 55%),
                   radial-gradient(circle at 50% 88%, var(--bg-orb-2), transparent 60%),
                   var(--bg-base);
     }
-
     .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(85px);
-      opacity: 0.5;
+      position: absolute; border-radius: 50%; filter: blur(85px); opacity: 0.5;
       animation: floatOrb 18s ease-in-out infinite alternate;
     }
     .orb-1 { width: 42vw; height: 42vw; max-width: 520px; max-height: 520px; background: var(--bg-orb-1); top: -12%; left: -8%; }
     .orb-2 { width: 38vw; height: 38vw; max-width: 460px; max-height: 460px; background: var(--bg-orb-2); bottom: -14%; right: -6%; animation-delay: -6s; }
     .orb-3 { width: 34vw; height: 34vw; max-width: 400px; max-height: 400px; background: var(--bg-orb-3); top: 28%; right: 18%; animation-delay: -11s; }
-
     @keyframes floatOrb {
       0% { transform: translate(0, 0) scale(1); }
       50% { transform: translate(34px, -26px) scale(1.07); }
       100% { transform: translate(-26px, 32px) scale(0.95); }
     }
-
-    /* Interactive Ambient Cursor Glow Spotlight */
     .cursor-glow {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 520px;
-      height: 520px;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 1;
+      position: fixed; top: 0; left: 0; width: 520px; height: 520px; border-radius: 50%;
+      pointer-events: none; z-index: 1;
       background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(6, 182, 212, 0.1) 38%, transparent 70%);
-      filter: blur(28px);
-      transform: translate3d(-999px, -999px, 0);
-      opacity: 0;
-      transition: opacity 0.45s ease;
-      will-change: transform;
+      filter: blur(28px); transform: translate3d(-999px, -999px, 0);
+      opacity: 0; transition: opacity 0.45s ease; will-change: transform;
     }
-    .cursor-glow.active {
-      opacity: 1;
-    }
+    .cursor-glow.active { opacity: 1; }
 
     /* =====================================================================
-       4. GLASS SURFACES & DARK SELECT FIX
+       4. GLASS SURFACES
        ===================================================================== */
     .glass-panel {
       background: var(--glass-bg);
-      backdrop-filter: blur(var(--glass-blur));
-      -webkit-backdrop-filter: blur(var(--glass-blur));
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-lg);
-      position: relative;
+      backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-border); box-shadow: var(--shadow-lg); position: relative;
     }
-
     .glass-strong {
       background: var(--glass-bg-strong);
-      backdrop-filter: blur(calc(var(--glass-blur) + 6px));
-      -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px));
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(calc(var(--glass-blur) + 6px)); -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px));
+      border: 1px solid var(--glass-border); box-shadow: var(--shadow-lg);
     }
-
-    /* Subtle Cursor-Tracking Radial Glow on Glass Surfaces & Interactive Items */
-    .glow-track {
-      position: relative;
-      overflow: hidden;
-    }
+    .glow-track { position: relative; overflow: hidden; }
     .glow-track::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      border-radius: inherit;
-      opacity: 0;
-      transition: opacity 0.3s ease;
+      content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+      opacity: 0; transition: opacity 0.3s ease;
       background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(16, 185, 129, 0.14), transparent 65%);
       z-index: 0;
     }
-    .glow-track:hover::before {
-      opacity: 1;
-    }
-    .glow-track > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .btn-primary.glow-track::before,
-    .btn-ghost.glow-track::before {
+    .glow-track:hover::before { opacity: 1; }
+    .glow-track > * { position: relative; z-index: 1; }
+    .btn-primary.glow-track::before, .btn-ghost.glow-track::before {
       background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.24), transparent 70%);
     }
-
     @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-      .cursor-glow {
-        display: none !important;
-      }
-      .glow-track::before {
-        display: none !important;
-      }
+      .cursor-glow, .glow-track::before { display: none !important; }
     }
-
     .glass-input {
-      width: 100%;
-      background: var(--glass-bg-soft);
-      border: 1px solid var(--glass-border);
-      border-radius: 12px;
-      padding: 10px 13px;
-      font-size: 13.5px;
-      color: var(--text-main);
-      outline: none;
-      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      width: 100%; background: var(--glass-bg-soft); border: 1px solid var(--glass-border);
+      border-radius: 12px; padding: 10px 13px; font-size: 13.5px; color: var(--text-main);
+      outline: none; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
     }
     .glass-input::placeholder { color: var(--text-muted); }
     .glass-input:focus {
-      border-color: var(--accent);
-      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--accent); background: rgba(255, 255, 255, 0.11);
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
-
-    /* Dark <select> Dropdown Fix for Chrome/Edge/Firefox */
-    select,
-    select.glass-input {
-      color-scheme: dark;
-      background-color: #0b191d;
-      color: #f1f5f9;
-      cursor: pointer;
-    }
-    select option,
-    select optgroup {
-      background-color: #0b191d;
-      color: #f1f5f9;
-    }
-    select option:hover,
-    select option:focus,
-    select option:checked {
-      background-color: #10b981;
-      color: #04161a;
-    }
+    select, select.glass-input { color-scheme: dark; background-color: #0b191d; color: #f1f5f9; cursor: pointer; }
+    select option, select optgroup { background-color: #0b191d; color: #f1f5f9; }
+    select option:hover, select option:focus, select option:checked { background-color: #10b981; color: #04161a; }
 
     .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 13px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      transition: transform 0.12s, background 0.2s;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
-      white-space: nowrap;
+      background: var(--accent); color: #ffffff; font-weight: 600; font-size: 13px;
+      padding: 10px 16px; border-radius: 12px; transition: transform 0.12s, background 0.2s;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24); white-space: nowrap;
     }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-primary:active { transform: scale(0.98); }
-
     .btn-ghost {
-      background: var(--glass-bg-soft);
-      border: 1px solid var(--glass-border);
-      color: var(--text-main);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 500;
-      transition: background 0.2s;
-      white-space: nowrap;
+      background: var(--glass-bg-soft); border: 1px solid var(--glass-border); color: var(--text-main);
+      padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 500;
+      transition: background 0.2s; white-space: nowrap;
     }
     .btn-ghost:hover { background: var(--glass-hover); }
-
     .btn-danger {
-      background: rgba(244, 63, 94, 0.18);
-      border: 1px solid rgba(244, 63, 94, 0.36);
-      color: #fda4af;
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
+      background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(244, 63, 94, 0.36); color: #fda4af;
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
     }
     .btn-danger:hover { background: rgba(244, 63, 94, 0.32); }
-
     .btn-warn {
-      background: rgba(245, 158, 11, 0.18);
-      border: 1px solid rgba(245, 158, 11, 0.38);
-      color: #fcd34d;
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
+      background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.38); color: #fcd34d;
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
     }
     .btn-warn:hover { background: rgba(245, 158, 11, 0.32); }
-
     .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-      transition: background 0.2s, color 0.2s;
-      flex-shrink: 0;
-      position: relative;
+      width: 38px; height: 38px; border-radius: 11px; display: inline-flex;
+      align-items: center; justify-content: center; color: var(--text-muted);
+      transition: background 0.2s, color 0.2s; flex-shrink: 0; position: relative;
     }
     .icon-btn:hover { background: var(--glass-hover); color: var(--text-main); }
     .icon-btn.active { background: var(--accent-soft); color: var(--accent); }
-
     .notif-dot {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: #f43f5e;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 999px; background: #f43f5e; color: #fff; font-size: 10px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
       box-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
     }
 
-    /* Strictly Circular Brand Logos */
-    .brand-circle,
-    .login-logo,
-    .brand-badge,
-    .admin-brand-logo,
-    .logo-preview-circle {
-      border-radius: 50%;
-      overflow: hidden;
-      background: linear-gradient(135deg, var(--accent), #0d9488);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-weight: 800;
-      user-select: none;
-      flex-shrink: 0;
+    .brand-circle, .login-logo, .brand-badge, .admin-brand-logo, .logo-preview-circle {
+      border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, var(--accent), #0d9488);
+      display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800;
+      user-select: none; flex-shrink: 0;
     }
-    .brand-circle img,
-    .login-logo img,
-    .brand-badge img,
-    .admin-brand-logo img,
-    .logo-preview-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-      display: block;
+    .brand-circle img, .login-logo img, .brand-badge img, .admin-brand-logo img, .logo-preview-circle img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
     }
 
     /* =====================================================================
-       5. LOGIN GATE (ONLY VISIBLE SCREEN ON INITIAL LOAD)
+       5. LOGIN & SELF-SIGNUP GATE
        ===================================================================== */
     #loginGate {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      position: fixed; inset: 0; z-index: 20; display: flex;
+      align-items: center; justify-content: center; padding: 20px;
     }
-
     .login-card {
-      width: 100%;
-      max-width: 400px;
-      border-radius: 24px;
-      padding: 32px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
+      width: 100%; max-width: 400px; max-height: 94vh; overflow-y: auto;
+      border-radius: 24px; padding: 30px 26px; display: flex; flex-direction: column; gap: 18px;
     }
-
     .login-logo {
-      width: 66px;
-      height: 66px;
-      margin: 0 auto 2px;
-      font-size: 26px;
-      cursor: pointer;
-      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.35);
-      border: 2px solid rgba(255, 255, 255, 0.25);
+      width: 66px; height: 66px; margin: 0 auto 2px; font-size: 26px; cursor: pointer;
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.35); border: 2px solid rgba(255, 255, 255, 0.25);
     }
     .login-logo:active { transform: scale(0.95); }
-
     .login-title { text-align: center; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-    .login-subtitle { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: -14px; }
-
+    .login-subtitle { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: -12px; }
     .field-group { display: flex; flex-direction: column; gap: 6px; }
     .field-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted);
     }
-
     .alert-error {
-      background: rgba(244, 63, 94, 0.16);
-      border: 1px solid rgba(244, 63, 94, 0.38);
-      color: #fecdd3;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      line-height: 1.45;
+      background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #fecdd3; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.45;
     }
     .alert-ok {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.38);
-      color: #a7f3d0;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      line-height: 1.45;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.38);
+      color: #a7f3d0; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.45;
     }
     .alert-warn {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fde68a;
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      line-height: 1.4;
+      background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.4;
     }
-
     .login-footer {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      padding-top: 12px;
-      border-top: 1px solid var(--glass-border);
+      text-align: center; font-size: 11.5px; color: var(--text-muted);
+      padding-top: 12px; border-top: 1px solid var(--glass-border);
     }
 
     /* =====================================================================
        6. MAIN V-CHAT LAYOUT
        ===================================================================== */
-    #appFrame {
-      position: fixed;
-      inset: 0;
-      z-index: 15;
-      padding: 12px;
-      display: flex;
-      gap: 12px;
-    }
-
-    .rail {
-      display: none !important;
-    }
-
+    #appFrame { position: fixed; inset: 0; z-index: 15; padding: 12px; display: flex; gap: 12px; }
     .sidebar {
-      width: 344px;
-      max-width: 100%;
-      border-radius: 20px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      flex-shrink: 0;
+      width: 344px; max-width: 100%; border-radius: 20px;
+      display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
     }
-
     .sidebar-header {
-      height: 64px;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--glass-border);
-      flex-shrink: 0;
+      height: 64px; padding: 0 16px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--glass-border); flex-shrink: 0;
     }
-
     .brand-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-badge { width: 38px; height: 38px; font-size: 16px; cursor: pointer; }
     .admin-brand-logo { width: 44px; height: 44px; font-size: 18px; border: 2px solid var(--glass-border); }
     .logo-preview-circle { width: 72px; height: 72px; font-size: 28px; border: 2px solid var(--glass-border); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
-
     .sidebar-search { padding: 12px 14px 8px; flex-shrink: 0; }
-
     .filter-pills {
-      display: flex;
-      gap: 6px;
-      padding: 0 14px 10px;
-      border-bottom: 1px solid var(--glass-border);
-      flex-shrink: 0;
-      align-items: center;
-      overflow-x: auto;
+      display: flex; gap: 6px; padding: 0 14px 10px; border-bottom: 1px solid var(--glass-border);
+      flex-shrink: 0; align-items: center; overflow-x: auto;
     }
-
     .pill {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      background: var(--glass-bg-soft);
-      color: var(--text-muted);
-      border: 1px solid transparent;
-      transition: all 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      background: var(--glass-bg-soft); color: var(--text-muted); border: 1px solid transparent;
+      transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
     }
-    .pill.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
+    .pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
     .pill-badge {
-      background: #f43f5e;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 4px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      background: #f43f5e; color: #fff; font-size: 10px; font-weight: 700; min-width: 16px; height: 16px;
+      padding: 0 4px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
     }
-
-    .chat-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .chat-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .chat-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 13px;
-      border-radius: 16px;
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.055);
+      display: flex; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 16px;
+      cursor: pointer; background: rgba(255, 255, 255, 0.055);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
       transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
-      text-align: left;
-      width: 100%;
-      position: relative;
-      overflow: hidden;
+      text-align: left; width: 100%; position: relative; overflow: hidden;
     }
     .chat-item:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.24);
-      transform: translateY(-1px);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
     }
     .chat-item.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
+      background: var(--accent-soft); border-color: var(--accent);
       box-shadow: 0 0 0 1px var(--accent-soft), 0 10px 24px rgba(0, 0, 0, 0.28);
     }
-    .chat-item::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      border-radius: inherit;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(16, 185, 129, 0.2), transparent 65%);
-    }
-    .chat-item:hover::before { opacity: 1; }
-    .chat-item > * { position: relative; z-index: 1; }
-
     .avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), #0e7490);
-      color: #fff;
-      font-weight: 700;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      overflow: hidden;
+      width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #0e7490);
+      color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; overflow: hidden;
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
     .avatar-sm { width: 36px; height: 36px; font-size: 13px; }
     .avatar-sys { background: linear-gradient(135deg, #6366f1, #0ea5e9); }
-
     .chat-meta { flex: 1; min-width: 0; }
     .chat-meta-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .chat-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-time { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
     .chat-preview { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .unread-badge {
-      background: var(--accent);
-      color: #fff;
-      font-size: 10.5px;
-      font-weight: 700;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 700;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-
     .invite-card {
-      background: var(--glass-bg-soft);
-      border: 1px solid var(--glass-border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      background: var(--glass-bg-soft); border: 1px solid var(--glass-border);
+      border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
     }
     .invite-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
-    /* Chat Pane (Full width flex fill on desktop) */
     .chat-pane {
-      flex: 1;
-      min-width: 0;
-      border-radius: 20px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
+      flex: 1; min-width: 0; border-radius: 20px;
+      display: flex; flex-direction: column; overflow: hidden; position: relative;
     }
-
     .chat-header {
-      height: 64px;
-      padding: 0 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid var(--glass-border);
-      background: rgba(0, 0, 0, 0.14);
-      flex-shrink: 0;
-      z-index: 2;
-      overflow: hidden;
+      height: 64px; padding: 0 14px; display: flex; align-items: center;
+      justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.14); flex-shrink: 0; z-index: 2; overflow: hidden;
     }
-
-    .chat-header-info {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .ticker-wrap {
-      width: 100%;
-      overflow: hidden;
-      white-space: nowrap;
-      position: relative;
-    }
-
-    .ticker-text {
-      display: inline-block;
-      white-space: nowrap;
-      will-change: transform;
-    }
-
-    .ticker-wrap.scrolling .ticker-text {
-      animation: tickerScroll var(--ticker-dur, 10s) linear infinite;
-    }
-
-    .ticker-wrap.scrolling:hover .ticker-text {
-      animation-play-state: paused;
-    }
-
+    .chat-header-info { flex: 1; min-width: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+    .ticker-wrap { width: 100%; overflow: hidden; white-space: nowrap; position: relative; }
+    .ticker-text { display: inline-block; white-space: nowrap; will-change: transform; }
+    .ticker-wrap.scrolling .ticker-text { animation: tickerScroll var(--ticker-dur, 10s) linear infinite; }
+    .ticker-wrap.scrolling:hover .ticker-text { animation-play-state: paused; }
     @keyframes tickerScroll {
       0%, 15% { transform: translateX(0); }
       85%, 100% { transform: translateX(calc(-1 * var(--ticker-dist, 60px))); }
     }
-
     .in-chat-search {
-      padding: 8px 16px;
-      border-bottom: 1px solid var(--glass-border);
-      background: rgba(0, 0, 0, 0.22);
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      z-index: 2;
+      padding: 8px 16px; border-bottom: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.22); display: flex; gap: 8px; align-items: center; z-index: 2;
     }
-
-    .chat-body-wrap {
-      flex: 1;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .wallpaper-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      background-size: cover;
-      background-position: center;
-      pointer-events: none;
-    }
-    .wallpaper-dim {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, var(--wallpaper-dim));
-      pointer-events: none;
-    }
-
-    .messages-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      position: relative;
-      z-index: 1;
-    }
-
+    .chat-body-wrap { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+    .wallpaper-layer { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; pointer-events: none; }
+    .wallpaper-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, var(--wallpaper-dim)); pointer-events: none; }
+    .messages-scroll { flex: 1; overflow-y: auto; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 1; }
     .date-divider {
-      align-self: center;
-      background: var(--glass-bg-strong);
-      border: 1px solid var(--glass-border);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin: 6px 0;
+      align-self: center; background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
+      padding: 4px 12px; border-radius: 999px; font-size: 11px; color: var(--text-muted); margin: 6px 0;
     }
-
-    .msg-row {
-      display: flex;
-      flex-direction: column;
-      max-width: 72%;
-      position: relative;
-    }
+    .msg-row { display: flex; flex-direction: column; max-width: 72%; position: relative; }
     .msg-row.in { align-self: flex-start; }
     .msg-row.out { align-self: flex-end; }
     .msg-row.sys { align-self: center; max-width: 85%; }
-
     .msg-bubble {
-      padding: var(--msg-pad-y) var(--msg-pad-x);
-      border-radius: var(--bubble-radius);
-      font-size: var(--msg-font-size);
-      line-height: 1.45;
-      border: 1px solid var(--glass-border);
-      position: relative;
-      word-wrap: break-word;
-      backdrop-filter: blur(8px);
-      opacity: var(--bubble-opacity);
+      padding: var(--msg-pad-y) var(--msg-pad-x); border-radius: var(--bubble-radius);
+      font-size: var(--msg-font-size); line-height: 1.45; border: 1px solid var(--glass-border);
+      position: relative; word-wrap: break-word; backdrop-filter: blur(8px); opacity: var(--bubble-opacity);
     }
-    .msg-row.in .msg-bubble {
-      background: var(--bubble-in);
-      color: var(--bubble-in-text);
-      border-top-left-radius: 4px;
-    }
-    .msg-row.out .msg-bubble {
-      background: var(--bubble-out);
-      color: var(--bubble-out-text);
-      border-top-right-radius: 4px;
-    }
-    .msg-row.sys .msg-bubble {
-      background: rgba(99, 102, 241, 0.24);
-      border-color: rgba(129, 140, 248, 0.45);
-      color: #e0e7ff;
-      text-align: center;
-    }
-
+    .msg-row.in .msg-bubble { background: var(--bubble-in); color: var(--bubble-in-text); border-top-left-radius: 4px; }
+    .msg-row.out .msg-bubble { background: var(--bubble-out); color: var(--bubble-out-text); border-top-right-radius: 4px; }
+    .msg-row.sys .msg-bubble { background: rgba(99, 102, 241, 0.24); border-color: rgba(129, 140, 248, 0.45); color: #e0e7ff; text-align: center; }
     .msg-reply-box {
-      background: rgba(0, 0, 0, 0.22);
-      border-left: 3px solid var(--accent);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      margin-bottom: 5px;
-      opacity: 0.9;
+      background: rgba(0, 0, 0, 0.22); border-left: 3px solid var(--accent);
+      padding: 4px 8px; border-radius: 6px; font-size: 11.5px; margin-bottom: 5px; opacity: 0.9;
     }
-
     .msg-img { max-width: 260px; width: 100%; border-radius: 10px; display: block; margin-bottom: 6px; }
-
-    .msg-meta {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 4px;
-      font-size: 10.5px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
+    .msg-meta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 10.5px; color: var(--text-muted); margin-top: 4px; }
     .msg-actions {
       display: none;
       position: absolute;
-      top: -16px;
+      top: -18px;
       right: 6px;
       background: var(--glass-bg-strong);
       border: 1px solid var(--glass-border);
       border-radius: 999px;
       padding: 2px 6px;
       gap: 2px;
-      z-index: 4;
+      z-index: 10;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
     }
+    .msg-row.in .msg-actions { left: 6px; right: auto; }
+    .msg-row.out .msg-actions { right: 6px; left: auto; }
     .msg-row:hover .msg-actions { display: flex; }
     .msg-actions button { font-size: 12px; padding: 2px 5px; border-radius: 999px; }
     .msg-actions button:hover { background: var(--glass-hover); }
-
     .msg-reactions { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
-    .reaction-chip {
-      background: var(--glass-bg-strong);
-      border: 1px solid var(--glass-border);
-      border-radius: 999px;
-      padding: 1px 6px;
-      font-size: 11px;
-    }
+    .reaction-chip { background: var(--glass-bg-strong); border: 1px solid var(--glass-border); border-radius: 999px; padding: 1px 6px; font-size: 11px; }
 
     .empty-state {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 36px 24px;
-      gap: 14px;
-      color: var(--text-muted);
-      position: relative;
-      z-index: 1;
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 36px 24px; gap: 14px; color: var(--text-muted); position: relative; z-index: 1;
     }
-
-    .welcome-logo-wrap {
-      position: relative;
-      width: 156px;
-      height: 156px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 4px;
-    }
-
+    .welcome-logo-wrap { position: relative; width: 156px; height: 156px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
     .chat-list-empty {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 36px 22px;
-      gap: 10px;
-      margin: auto;
-      width: 100%;
-      max-width: 300px;
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 36px 22px; gap: 10px; margin: auto; width: 100%; max-width: 300px;
     }
     .empty-list-logo {
-      width: 64px;
-      height: 64px;
-      font-size: 26px;
-      border-radius: 50%;
-      margin-bottom: 4px;
-      border: 2px solid rgba(255, 255, 255, 0.24);
-      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.14), 0 10px 26px rgba(0, 0, 0, 0.35);
-    }
-    .empty-list-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .empty-list-sub {
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .welcome-logo-glow {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.45) 0%, rgba(6, 182, 212, 0.28) 45%, transparent 72%);
-      filter: blur(16px);
-      animation: welcomePulse 4s ease-in-out infinite alternate;
-      pointer-events: none;
-      transform: translate3d(var(--halo-x, 0px), var(--halo-y, 0px), 0);
-      transition: transform 0.18s ease-out;
-      will-change: transform;
-    }
-    @keyframes welcomePulse {
-      0% { opacity: 0.72; }
-      100% { opacity: 1; }
-    }
-    .empty-list-logo {
-      width: 72px;
-      height: 72px;
-      font-size: 30px;
-      margin: 0 auto 8px;
+      width: 72px; height: 72px; font-size: 30px; margin: 0 auto 8px; border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.22);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(16, 185, 129, 0.12);
     }
-    @keyframes welcomePulse {
-      0% { transform: scale(0.95); opacity: 0.72; }
-      100% { transform: scale(1.08); opacity: 1; }
+    .empty-list-title { font-size: 15.5px; font-weight: 700; color: var(--text-main); }
+    .empty-list-sub { font-size: 12.5px; line-height: 1.5; color: var(--text-muted); margin-bottom: 6px; }
+    .welcome-logo-glow {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.45) 0%, rgba(6, 182, 212, 0.28) 45%, transparent 72%);
+      filter: blur(16px); animation: welcomePulse 4s ease-in-out infinite alternate; pointer-events: none;
+      transform: translate3d(var(--halo-x, 0px), var(--halo-y, 0px), 0); transition: transform 0.18s ease-out;
     }
+    @keyframes welcomePulse { 0% { scale: 0.95; opacity: 0.72; } 100% { scale: 1.08; opacity: 1; } }
     .welcome-logo-circle {
-      position: relative;
-      z-index: 1;
-      width: 136px;
-      height: 136px;
-      font-size: 56px;
-      border-radius: 50%;
-      object-fit: cover;
+      position: relative; z-index: 1; width: 136px; height: 136px; font-size: 56px; border-radius: 50%;
       border: 3px solid rgba(255, 255, 255, 0.26);
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42), 0 0 0 6px rgba(16, 185, 129, 0.14);
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.2s ease;
+      cursor: pointer; transition: transform 0.18s ease, box-shadow 0.2s ease;
     }
-    .welcome-logo-circle:hover {
-      transform: scale(1.03);
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48), 0 0 0 8px rgba(16, 185, 129, 0.2);
-    }
-    .welcome-logo-circle:active {
-      transform: scale(0.97);
-    }
+    .welcome-logo-circle:hover { transform: scale(1.03); }
     .welcome-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
     .composer-wrap {
-      border-top: 1px solid var(--glass-border);
-      background: rgba(0, 0, 0, 0.16);
-      padding: 10px 16px;
-      position: relative;
-      z-index: 2;
-      flex-shrink: 0;
+      border-top: 1px solid var(--glass-border); background: rgba(0, 0, 0, 0.16);
+      padding: 10px 16px; position: relative; z-index: 2; flex-shrink: 0;
     }
-
     .reply-bar, .attach-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--glass-bg-soft);
-      border-left: 3px solid var(--accent);
-      padding: 6px 10px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      font-size: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--glass-bg-soft); border-left: 3px solid var(--accent);
+      padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 12px;
     }
-
     .composer-row { display: flex; align-items: flex-end; gap: 8px; }
-
     .composer-input {
-      flex: 1;
-      min-height: 40px;
-      max-height: 120px;
-      resize: none;
-      background: var(--glass-bg-soft);
-      border: 1px solid var(--glass-border);
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 14px;
-      outline: none;
-      color: var(--text-main);
+      flex: 1; min-height: 40px; max-height: 120px; resize: none;
+      background: var(--glass-bg-soft); border: 1px solid var(--glass-border);
+      border-radius: 14px; padding: 10px 14px; font-size: 14px; outline: none; color: var(--text-main);
     }
-
-    .emoji-popover {
-      position: absolute;
-      bottom: 70px;
-      left: 16px;
-      width: 280px;
-      padding: 10px;
-      border-radius: 16px;
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      z-index: 10;
-    }
-    .emoji-popover button { font-size: 19px; padding: 5px; border-radius: 8px; }
-    .emoji-popover button:hover { background: var(--glass-hover); }
-
     #mobileBackBtn { display: none; }
 
     /* =====================================================================
-       7. MODALS, DRAWERS & HIDDEN ADMIN PANEL (STRICTLY display:none BY DEFAULT)
+       7. MODALS, DRAWERS & HIDDEN ADMIN PANEL
        ===================================================================== */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-
     .modal-card {
-      width: 100%;
-      max-width: 440px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 22px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+      border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 14px;
     }
-
     .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.46);
-      backdrop-filter: blur(6px);
-      display: flex;
-      justify-content: flex-end;
+      position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.46);
+      backdrop-filter: blur(6px); display: flex; justify-content: flex-end;
     }
-
     .drawer-panel {
-      width: 100%;
-      max-width: 390px;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      border-left: 1px solid var(--glass-border);
+      width: 100%; max-width: 390px; height: 100%; display: flex;
+      flex-direction: column; border-left: 1px solid var(--glass-border);
     }
-
     .drawer-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--glass-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: space-between;
     }
-
     .drawer-tabs {
-      display: flex;
-      gap: 6px;
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--glass-border);
-      overflow-x: auto;
+      display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--glass-border); overflow-x: auto;
     }
-
-    .drawer-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
 
     #adminOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 70;
-      padding: 12px;
-      background: rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(12px);
-      display: flex;
+      position: fixed; inset: 0; z-index: 70; padding: 12px;
+      background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(12px); display: flex;
     }
-
-    /* Isolate Admin Panel & Owner Modal from user theme/color customizations */
-    #adminOverlay,
-    #ownerAuthModal {
-      --accent: #10b981;
-      --accent-hover: #059669;
-      --accent-soft: rgba(16, 185, 129, 0.22);
-      --glass-blur: 20px;
-      --bubble-opacity: 0.92;
-      --bubble-radius: 16px;
-      --msg-font-size: 14px;
-      --glass-bg: rgba(13, 28, 34, 0.72);
-      --glass-bg-strong: rgba(9, 20, 25, 0.94);
-      --glass-bg-soft: rgba(255, 255, 255, 0.07);
-      --glass-hover: rgba(255, 255, 255, 0.13);
-      --glass-border: rgba(255, 255, 255, 0.17);
-      --text-main: #f1f5f9;
+    #adminOverlay, #ownerAuthModal {
+      --accent: #10b981; --accent-hover: #059669; --accent-soft: rgba(16, 185, 129, 0.22);
+      --glass-blur: 20px; --bubble-opacity: 0.92; --bubble-radius: 16px; --msg-font-size: 14px;
+      --glass-bg: rgba(13, 28, 34, 0.72); --glass-bg-strong: rgba(9, 20, 25, 0.94);
+      --glass-bg-soft: rgba(255, 255, 255, 0.07); --glass-hover: rgba(255, 255, 255, 0.13);
+      --glass-border: rgba(255, 255, 255, 0.17); --text-main: #f1f5f9;
       --text-muted: rgba(226, 232, 240, 0.68);
-      --bubble-in: rgba(30, 41, 59, 0.9);
-      --bubble-out: rgba(16, 185, 129, 0.34);
-      --bubble-in-text: #f8fafc;
-      --bubble-out-text: #f8fafc;
-      color: #f1f5f9;
+      --bubble-in: rgba(30, 41, 59, 0.9); --bubble-out: rgba(16, 185, 129, 0.34);
+      --bubble-in-text: #f8fafc; --bubble-out-text: #f8fafc; color: #f1f5f9;
     }
-
-    .admin-shell {
-      width: 100%;
-      height: 100%;
-      border-radius: 22px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
+    .admin-shell { width: 100%; height: 100%; border-radius: 22px; display: flex; flex-direction: column; overflow: hidden; }
     .admin-header {
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--glass-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
+      padding: 14px 20px; border-bottom: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
     }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 12px;
-    }
-
-    .kpi-card {
-      background: var(--glass-bg-soft);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 14px 16px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }
+    .kpi-card { background: var(--glass-bg-soft); border: 1px solid var(--glass-border); border-radius: 16px; padding: 14px 16px; }
     .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
     .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--accent); }
-
     .admin-tabs {
-      display: flex;
-      gap: 7px;
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--glass-border);
-      overflow-x: auto;
-      flex-shrink: 0;
+      display: flex; gap: 7px; padding: 12px 20px; border-bottom: 1px solid var(--glass-border);
+      overflow-x: auto; flex-shrink: 0;
     }
-
     .admin-body { flex: 1; overflow-y: auto; padding: 18px 20px; }
-
     .admin-footer {
-      padding: 12px 20px;
-      border-top: 1px solid var(--glass-border);
-      background: rgba(0, 0, 0, 0.24);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
+      padding: 12px 20px; border-top: 1px solid var(--glass-border); background: rgba(0, 0, 0, 0.24);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; flex-shrink: 0;
     }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--glass-border);
-      border-radius: 14px;
-      background: var(--glass-bg-soft);
-    }
-
+    .table-wrap { overflow-x: auto; border: 1px solid var(--glass-border); border-radius: 14px; background: var(--glass-bg-soft); }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--glass-border); vertical-align: middle; }
     th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); background: rgba(0, 0, 0, 0.18); white-space: nowrap; }
-
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
     .badge-ok { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
     .badge-warn { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
     .badge-off { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
     .badge-info { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
-
     .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .word-tag {
-      background: rgba(244, 63, 94, 0.16);
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      color: #fecdd3;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fecdd3; padding: 4px 10px; border-radius: 999px; font-size: 12px;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
     .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .theme-chip {
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--glass-bg-soft);
-      border: 1px solid var(--glass-border);
-      font-size: 12.5px;
-      font-weight: 500;
-      text-align: left;
+      padding: 10px; border-radius: 12px; background: var(--glass-bg-soft);
+      border: 1px solid var(--glass-border); font-size: 12.5px; font-weight: 500; text-align: left;
     }
     .theme-chip.active { border-color: var(--accent); background: var(--accent-soft); }
-
     .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--glass-bg-soft);
-      border: 1px solid var(--glass-border);
-      font-size: 13px;
-      gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
+      border-radius: 12px; background: var(--glass-bg-soft); border: 1px solid var(--glass-border);
+      font-size: 13px; gap: 10px;
     }
-
     .code-box {
-      font-family: monospace;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px dashed var(--accent);
-      color: #6ee7b7;
-      padding: 10px 12px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      font-family: monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.08em;
+      background: rgba(16, 185, 129, 0.14); border: 1px dashed var(--accent); color: #6ee7b7;
+      padding: 10px 12px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-
     #toastBox {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 95;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
-      pointer-events: none;
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      z-index: 95; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 500; pointer-events: none;
     }
 
     @media (max-width: 820px) {
       #appFrame { padding: 0; gap: 0; height: 100dvh; }
-      .rail { display: none; }
       .sidebar { width: 100%; height: 100dvh; border-radius: 0; border: none; }
       .chat-pane {
-        position: fixed;
-        inset: 0;
-        height: 100dvh;
-        border-radius: 0;
-        z-index: 25;
-        transform: translateX(100%);
-        transition: transform 0.25s ease;
+        position: fixed; inset: 0; height: 100dvh; border-radius: 0; z-index: 25;
+        transform: translateX(100%); transition: transform 0.25s ease;
       }
       #appFrame.mobile-chat-open .chat-pane { transform: translateX(0); }
       #mobileBackBtn { display: inline-flex; }
@@ -1323,11 +604,10 @@
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
   </div>
-  <!-- Interactive Ambient Cursor Glow Spotlight -->
   <div id="cursorGlow" class="cursor-glow" aria-hidden="true"></div>
 
   <!-- =====================================================================
-       1. LOGIN GATE (ONLY VISIBLE VIEW ON FIRST LOAD)
+       1. LOGIN & SELF-SIGNUP GATE
        ===================================================================== -->
   <div id="loginGate">
     <div class="login-card glass-strong glow-track">
@@ -1339,20 +619,58 @@
         App is currently under maintenance. Please try again later.
       </div>
 
+      <!-- Sign In Form -->
       <form id="loginForm" onsubmit="handleUserLogin(event)" style="display:flex;flex-direction:column;gap:14px;">
         <div class="field-group">
           <label class="field-label" for="loginUserId">User ID</label>
-          <input id="loginUserId" type="text" class="glass-input" placeholder="Enter your User ID" autocomplete="off" required />
+          <input id="loginUserId" type="text" class="glass-input" placeholder="Enter your User ID (e.g. USR-1234)" autocomplete="off" required />
         </div>
         <div class="field-group">
           <label class="field-label" for="loginPasscode">Passcode / PIN</label>
           <input id="loginPasscode" type="password" class="glass-input" placeholder="Enter your passcode" autocomplete="off" required />
         </div>
-
         <div id="loginError" class="alert-error hidden"></div>
-
         <button type="submit" class="btn-primary">Sign In to V-Chat</button>
       </form>
+
+      <div id="authSwitchWrap" style="text-align:center;margin-top:-6px;">
+        <button type="button" onclick="toggleAuthMode('signup')" style="font-size:12.5px;color:var(--accent);font-weight:600;text-decoration:underline;">
+          New user? Create your own User ID
+        </button>
+      </div>
+
+      <!-- Self-Signup Form -->
+      <form id="signupForm" class="hidden" onsubmit="handleUserSignup(event)" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field-group">
+          <label class="field-label" for="suName">Your Name</label>
+          <input id="suName" type="text" class="glass-input" placeholder="Enter your name" autocomplete="off" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="suUserId">User ID (optional)</label>
+          <input id="suUserId" type="text" class="glass-input" placeholder="Blank = Auto-generate (USR-XXXX)" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="suPasscode">Passcode / PIN (min 4 chars)</label>
+          <input id="suPasscode" type="text" class="glass-input" placeholder="Create your PIN" autocomplete="off" required />
+        </div>
+        <div id="signupError" class="alert-error hidden"></div>
+        <button type="submit" class="btn-primary">Create Account</button>
+        <button type="button" class="btn-ghost" onclick="toggleAuthMode('login')">Back to Sign In</button>
+      </form>
+
+      <!-- Account Created + Easy Share Card -->
+      <div id="signupSuccessCard" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="alert-ok" style="text-align:center;font-weight:600;">Account created successfully!</div>
+        <div class="code-box" style="flex-direction:column;align-items:flex-start;gap:4px;font-size:13px;">
+          <div>User ID: <span id="suCreatedId" style="color:#fff;"></span></div>
+          <div>Passcode: <span id="suCreatedPass" style="color:#fff;"></span></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-ghost" style="flex:1;" onclick="copyCreatedCreds()">Copy</button>
+          <button type="button" class="btn-primary" style="flex:1;" onclick="shareCreatedCreds()">Share</button>
+        </div>
+        <button type="button" class="btn-ghost" onclick="useCreatedAndLogin()">Sign In Now</button>
+      </div>
 
       <div class="login-footer">
         V-Chat · Authorized User ID access only
@@ -1361,10 +679,9 @@
   </div>
 
   <!-- =====================================================================
-       2. MAIN V-CHAT LAYOUT (HIDDEN BY DEFAULT)
+       2. MAIN V-CHAT LAYOUT
        ===================================================================== -->
   <div id="appFrame" class="hidden">
-    <!-- Chat Sidebar -->
     <aside class="sidebar glass-panel">
       <header class="sidebar-header">
         <div class="brand-row">
@@ -1404,7 +721,6 @@
       <div id="chatList" class="chat-list"></div>
     </aside>
 
-    <!-- Active Chat Pane -->
     <main class="chat-pane glass-panel">
       <div id="wallpaperLayer" class="wallpaper-layer"></div>
       <div class="wallpaper-dim"></div>
@@ -1453,7 +769,6 @@
           <span class="welcome-pill">Private · Invite-Only</span>
           <button class="btn-primary" style="margin-top:8px;" onclick="openInviteModal()">+ Send Invite</button>
         </div>
-
         <div id="messagesList" class="messages-scroll hidden"></div>
       </div>
 
@@ -1461,17 +776,14 @@
         <div id="mutedBanner" class="alert-warn hidden" style="margin-bottom:8px;">
           Your account is currently muted (Read-Only mode). You can read messages but cannot send messages or images.
         </div>
-
         <div id="replyBar" class="reply-bar hidden">
           <span id="replyBarText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
           <button onclick="cancelReply()" style="color:var(--text-muted);padding:0 6px;">✕</button>
         </div>
-
         <div id="attachBar" class="attach-bar hidden">
           <span id="attachBarText">Image attached</span>
           <button onclick="cancelAttach()" style="color:var(--text-muted);padding:0 6px;">✕</button>
         </div>
-
         <div id="composerRow" class="composer-row">
           <label class="icon-btn" title="Attach Image" style="cursor:pointer;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
@@ -1487,7 +799,7 @@
   </div>
 
   <!-- =====================================================================
-       3. INVITE MODAL (STRICTLY HIDDEN BY DEFAULT)
+       3. INVITE MODAL
        ===================================================================== -->
   <div id="inviteModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeInviteModal()">
     <div class="modal-card glass-strong">
@@ -1495,7 +807,6 @@
         <h2 style="font-size:18px;font-weight:700;">Invites & Connections</h2>
         <button class="icon-btn" onclick="closeInviteModal()">✕</button>
       </div>
-
       <form onsubmit="handleSendInvite(event)" style="display:flex;flex-direction:column;gap:10px;">
         <label class="field-label">Send Invite by Exact User ID</label>
         <div style="display:flex;gap:8px;">
@@ -1505,12 +816,10 @@
         <div id="inviteLimitInfo" style="font-size:11.5px;color:var(--text-muted);"></div>
         <div id="inviteFeedback" class="hidden"></div>
       </form>
-
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div class="field-label">Incoming Requests</div>
         <div id="modalIncomingList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
-
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div class="field-label">Sent Invites</div>
         <div id="modalSentList" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -1529,7 +838,6 @@
       </div>
       <p id="ownerModalDesc" style="font-size:12.5px;color:var(--text-muted);line-height:1.45;"></p>
 
-      <!-- First-Time Setup Form -->
       <form id="ownerSetupForm" class="hidden" onsubmit="handleOwnerSetup(event)" style="display:flex;flex-direction:column;gap:11px;">
         <div class="field-group">
           <label class="field-label">New Owner Passcode (min 4 chars)</label>
@@ -1554,7 +862,6 @@
         <button type="submit" class="btn-primary">Save & Open Control Center</button>
       </form>
 
-      <!-- Standard Unlock Form -->
       <form id="ownerUnlockForm" class="hidden" onsubmit="handleOwnerUnlock(event)" style="display:flex;flex-direction:column;gap:12px;">
         <input id="ownerPassInput" type="password" class="glass-input" placeholder="Enter owner passcode" autocomplete="off" required />
         <div id="ownerAuthError" class="alert-error hidden"></div>
@@ -1564,7 +871,6 @@
         </div>
       </form>
 
-      <!-- Forgot Passcode Recovery Form -->
       <form id="ownerForgotForm" class="hidden" onsubmit="handleOwnerRecover(event)" style="display:flex;flex-direction:column;gap:11px;">
         <div class="field-group">
           <label class="field-label">Recovery Email</label>
@@ -1588,7 +894,7 @@
   </div>
 
   <!-- =====================================================================
-       5. CUSTOMIZATION DRAWER (HIDDEN BY DEFAULT)
+       5. CUSTOMIZATION DRAWER
        ===================================================================== -->
   <div id="customizerDrawer" class="drawer-backdrop hidden" onclick="if(event.target===this) closeCustomizer()">
     <div class="drawer-panel glass-strong">
@@ -1709,7 +1015,6 @@
       </div>
 
       <div class="admin-body">
-        <!-- 1. OVERVIEW TAB -->
         <div id="atab-overview" style="display:flex;flex-direction:column;gap:18px;">
           <div class="kpi-grid">
             <div class="kpi-card"><div class="kpi-label">Total Users</div><div id="kpiUsers" class="kpi-val">0</div></div>
@@ -1721,14 +1026,12 @@
             <div class="kpi-card"><div class="kpi-label">Total Messages</div><div id="kpiMsgs" class="kpi-val">0</div></div>
             <div class="kpi-card"><div class="kpi-label">Blocked Attempts</div><div id="kpiBlocked" class="kpi-val" style="color:#fda4af;">0</div></div>
           </div>
-
           <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:8px;">
             <div style="font-weight:600;font-size:14px;">Quick Status</div>
             <div style="font-size:13px;color:var(--text-muted);" id="overviewStatusText">System ready.</div>
           </div>
         </div>
 
-        <!-- 2. USERS & ACCESS CONTROL TAB -->
         <div id="atab-users" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
           <form class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;" onsubmit="adminCreateUser(event)">
             <div style="font-weight:600;font-size:14px;">Create New User ID</div>
@@ -1763,18 +1066,11 @@
               <button type="submit" class="btn-primary">Create User ID</button>
             </div>
           </form>
-
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>User ID</th>
-                  <th>Name</th>
-                  <th>Passcode</th>
-                  <th>Status</th>
-                  <th>Expiry</th>
-                  <th>Invite Limit</th>
-                  <th>Actions</th>
+                  <th>User ID</th><th>Name</th><th>Passcode</th><th>Status</th><th>Expiry</th><th>Invite Limit</th><th>Actions</th>
                 </tr>
               </thead>
               <tbody id="adminUsersTable"></tbody>
@@ -1782,7 +1078,6 @@
           </div>
         </div>
 
-        <!-- 3. INVITES & CONNECTIONS TAB -->
         <div id="atab-invites" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
           <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
             <div style="font-weight:600;font-size:14px;">Force Connect / Disconnect (Admin Direct)</div>
@@ -1795,7 +1090,6 @@
               <button class="btn-danger" onclick="adminForceDisconnect()">Force Disconnect</button>
             </div>
           </div>
-
           <div class="table-wrap">
             <table>
               <thead>
@@ -1806,7 +1100,6 @@
           </div>
         </div>
 
-        <!-- 4. CONVERSATION INSPECTOR TAB -->
         <div id="atab-inspector" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
             <div class="grid-2" style="flex:1;min-width:260px;">
@@ -1818,7 +1111,6 @@
           <div id="inspectorChat" class="glass-panel" style="border-radius:16px;padding:16px;min-height:260px;display:flex;flex-direction:column;gap:10px;"></div>
         </div>
 
-        <!-- 5. GLOBAL SEARCH TAB -->
         <div id="atab-search" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
           <div style="display:flex;gap:8px;">
             <input id="globalSearchInput" type="text" class="glass-input" placeholder="Search keyword across ALL conversations..." oninput="renderGlobalSearch()" />
@@ -1834,9 +1126,7 @@
           </div>
         </div>
 
-        <!-- 6. BROADCAST & BLOCKED WORDS TAB -->
         <div id="atab-moderation" class="hidden" style="display:flex;flex-direction:column;gap:18px;">
-          <!-- Broadcast -->
           <form class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;" onsubmit="sendBroadcast(event)">
             <div style="font-weight:600;font-size:14px;">Broadcast / System Announcement</div>
             <select id="broadcastTarget" class="glass-input"></select>
@@ -1853,25 +1143,19 @@
             <div id="broadcastImagePreviewWrap" class="hidden">
               <img id="broadcastImagePreview" src="" alt="Broadcast preview" style="max-width:220px;max-height:140px;border-radius:10px;border:1px solid var(--glass-border);display:block;object-fit:cover;" />
             </div>
-            <div>
-              <button type="submit" class="btn-primary">Send Announcement</button>
-            </div>
+            <div><button type="submit" class="btn-primary">Send Announcement</button></div>
           </form>
 
-          <!-- Sent Announcements (Admin Delete for Everyone) -->
           <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
             <div style="font-weight:600;font-size:14px;">Sent Announcements</div>
             <div class="table-wrap">
               <table>
-                <thead>
-                  <tr><th>Time</th><th>Target</th><th>Message</th><th>Action</th></tr>
-                </thead>
+                <thead><tr><th>Time</th><th>Target</th><th>Message</th><th>Action</th></tr></thead>
                 <tbody id="adminAnnouncementsTable"></tbody>
               </table>
             </div>
           </div>
 
-          <!-- Blocked Words -->
           <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
             <div style="font-weight:600;font-size:14px;">Blocked Keywords (Auto-Moderation)</div>
             <form onsubmit="addBlockedWords(event)" style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1882,7 +1166,6 @@
           </div>
         </div>
 
-        <!-- 7. AUDIT & ACTIVITY TAB -->
         <div id="atab-audit" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
             <div style="display:flex;gap:6px;">
@@ -1897,17 +1180,13 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr><th>Time</th><th>Actor</th><th>Target</th><th>Event</th><th>Detail</th></tr>
-              </thead>
+              <thead><tr><th>Time</th><th>Actor</th><th>Target</th><th>Event</th><th>Detail</th></tr></thead>
               <tbody id="adminAuditTable"></tbody>
             </table>
           </div>
         </div>
 
-        <!-- 8. SETTINGS & BACKUP TAB -->
         <div id="atab-settings" class="hidden" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;align-items:stretch;">
-          <!-- Brand Logo -->
           <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:12px;">
             <div class="field-label">Brand Logo (Circular)</div>
             <div style="display:flex;align-items:center;gap:14px;">
@@ -1923,7 +1202,6 @@
             <div style="font-size:11.5px;color:var(--text-muted);">Auto center-cropped to 256×256 PNG circle.</div>
           </div>
 
-          <!-- System Controls -->
           <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;justify-content:center;">
             <div class="field-label">System Controls</div>
             <label class="toggle-row">
@@ -1936,7 +1214,6 @@
             </label>
           </div>
 
-          <!-- Full Backup & Restore -->
           <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;">
             <div class="field-label">Full Backup & Restore</div>
             <button type="button" class="btn-primary" onclick="downloadFullBackup()">Download Backup (JSON)</button>
@@ -1950,7 +1227,6 @@
             </div>
           </div>
 
-          <!-- Per-User Chat Wallpaper -->
           <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;">
             <div class="field-label">Per-User Chat Wallpaper (Admin Only)</div>
             <select id="adminWpUser" class="glass-input" onchange="syncAdminWpUI()"></select>
@@ -1973,7 +1249,6 @@
             <button type="button" class="btn-danger" onclick="adminResetUserWallpaper()">Reset User Wallpaper</button>
           </div>
 
-          <!-- Change Owner Passcode -->
           <form class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;" onsubmit="changeAdminPasscode(event)">
             <div class="field-label">Change Owner Passcode</div>
             <input id="adminCurrPass" type="password" class="glass-input" placeholder="Current passcode" required />
@@ -1981,7 +1256,6 @@
             <button type="submit" class="btn-primary" style="margin-top:auto;">Update Passcode</button>
           </form>
 
-          <!-- Owner Recovery Settings -->
           <div class="glass-panel" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px;">
             <div class="field-label">Owner Recovery Settings</div>
             <div style="display:flex;gap:8px;">
@@ -1999,7 +1273,6 @@
         </div>
       </div>
 
-      <!-- Sticky Admin Save Footer -->
       <div class="admin-footer">
         <span style="font-size:12.5px;color:var(--text-muted);">Click to save and apply all Admin Panel changes across V-Chat.</span>
         <button type="button" class="btn-primary" onclick="applyAllAdminChanges()">Save & Apply Changes</button>
@@ -2007,7 +1280,7 @@
     </div>
   </div>
 
-  <!-- Custom Confirm Modal (no native alert/confirm) -->
+  <!-- Custom Confirm Modal -->
   <div id="confirmModal" class="modal-backdrop hidden" style="z-index:85;">
     <div class="modal-card glass-strong" style="max-width:380px;">
       <h3 id="confirmTitle" style="font-size:16px;font-weight:700;">Confirm</h3>
@@ -2019,12 +1292,11 @@
     </div>
   </div>
 
-  <!-- Toast Box -->
   <div id="toastBox" class="glass-strong hidden"></div>
 
   <script>
     /* =====================================================================
-       STORAGE, STATE & CORE HELPERS
+       STORAGE, STATE & FIREBASE LIVE SYNC
        ===================================================================== */
     const K_ADMIN    = 'vchat_v7_admin';
     const K_USERS    = 'vchat_v7_users';
@@ -2041,7 +1313,8 @@
     const LOGIN_EVENTS = new Set([
       'LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT', 'FORCE_LOGOUT',
       'BLOCKED_MAINTENANCE', 'BLOCKED_SUSPENDED', 'BLOCKED_EXPIRED',
-      'PANEL_OPEN', 'PASSCODE_CHANGED', 'PASSCODE_RECOVERED', 'RECOVERY_EMAIL', 'RECOVERY_CODE'
+      'PANEL_OPEN', 'PASSCODE_CHANGED', 'PASSCODE_RECOVERED', 'RECOVERY_EMAIL', 'RECOVERY_CODE',
+      'SELF_SIGNUP'
     ]);
 
     const DEFAULT_ADMIN = { passcode: '', recoveryEmail: '', recoveryCode: '', maintenance: false, allowCustomize: true };
@@ -2051,7 +1324,7 @@
       radius: 16, fontSize: 14, bubbleOut: '', bubbleIn: '',
       readReceipts: true, enterToSend: true
     };
-    const DOODLE_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.06)' stroke-width='1.5'%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Cpath d='M70 15l10 15H60z'/%3E%3Crect x='25' y='75' width='16' height='16' rx='4'/%3E%3Cpath d='M80 78c6-8 16-2 10 8l-10 8-10-8c-6-10 4-16 10-8z'/%3E%3C/g%3E%3C/svg%3E")`;
+    const DOODLE_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.06)' stroke-width='1.5'%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Cpath d='M70 15l10 15H60z'/%3E%3Crect x='25' y='75' width='16' height='16' rx='4'/%3E%3Cpath d='M80 78c6-8 16-2 10 8l-10 8-10-8c-6-10 4-16 10-8z'/%3E%3C/g%3E%3C/svg%3E\")";
 
     function loadJSON(key, fallback) {
       try {
@@ -2084,8 +1357,80 @@
     let adminDirty = false;
     let adminSnapshot = null;
     let confirmCallback = null;
+    let lastCreatedCreds = null;
 
-    function persist() {
+    const firebaseConfig = {
+      apiKey: "AIzaSyCWFXA2b93JxxYlhp5IVQ-Q4lAUohheDco",
+      authDomain: "v-chat-f7e9a.firebaseapp.com",
+      projectId: "v-chat-f7e9a",
+      storageBucket: "v-chat-f7e9a.firebasestorage.app",
+      messagingSenderId: "972229365810",
+      appId: "1:972229365810:web:dc7de72a8a3e97bfd7ec2b",
+      measurementId: "G-YZMRBCHZVC"
+    };
+
+    let db = null;
+    let vchatDoc = null;
+    let isApplyingRemote = false;
+    let hasLoadedRemote = false;
+    let cloudSyncTimer = null;
+
+    /* Auto-compress images so large 15MB+ mobile photos fit smoothly under Firestore 1MB limit */
+    function compressImageFile(file, maxDim, startQuality, maxBytes, callback) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#04161a';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          let q = startQuality;
+          let dataUrl = canvas.toDataURL('image/jpeg', q);
+          while (dataUrl.length > maxBytes && q > 0.32) {
+            q -= 0.1;
+            dataUrl = canvas.toDataURL('image/jpeg', q);
+          }
+          if (dataUrl.length > maxBytes) {
+            const scale = 0.7;
+            canvas.width = Math.max(120, Math.round(w * scale));
+            canvas.height = Math.max(120, Math.round(h * scale));
+            const ctx2 = canvas.getContext('2d');
+            ctx2.fillStyle = '#04161a';
+            ctx2.fillRect(0, 0, canvas.width, canvas.height);
+            ctx2.drawImage(img, 0, 0, canvas.width, canvas.height);
+            dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+          }
+          callback(dataUrl);
+        };
+        img.onerror = () => toast('Could not read image file');
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function initFirebase() {
+      if (db || typeof firebase === 'undefined') return;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        vchatDoc = db.collection('vchat').doc('state');
+      } catch (e) {
+        console.warn('Firebase init error:', e);
+      }
+    }
+
+    function saveLocalOnly() {
       try {
         localStorage.setItem(K_ADMIN, JSON.stringify(adminCfg));
         localStorage.setItem(K_USERS, JSON.stringify(users));
@@ -2099,6 +1444,76 @@
         if (brandLogo) localStorage.setItem(K_LOGO, brandLogo);
         else localStorage.removeItem(K_LOGO);
       } catch (e) { /* ignore quota errors */ }
+    }
+
+    function pushToFirestore() {
+      if (!vchatDoc || isApplyingRemote || !hasLoadedRemote) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        vchatDoc.set({
+          adminCfg,
+          users,
+          invites,
+          messages,
+          announcements,
+          blockedWords,
+          logs: logs.slice(0, 200),
+          allPrefs,
+          sessions,
+          brandLogo: brandLogo || '',
+          updatedAt: Date.now()
+        }).catch(err => {
+          console.warn('Cloud sync failed:', err);
+          if (err && String(err.message || '').toLowerCase().includes('size')) {
+            toast('Storage nearly full — clear old images in Admin Panel.');
+          }
+        });
+      }, 150);
+    }
+
+    function persist() {
+      saveLocalOnly();
+      pushToFirestore();
+    }
+
+    function startFirestoreListener() {
+      initFirebase();
+      if (!vchatDoc) return;
+      vchatDoc.onSnapshot(snap => {
+        hasLoadedRemote = true;
+        if (!snap.exists) { pushToFirestore(); return; }
+        const data = snap.data() || {};
+        isApplyingRemote = true;
+        try {
+          if (data.adminCfg) adminCfg = { ...DEFAULT_ADMIN, ...data.adminCfg };
+          if (Array.isArray(data.users)) users = data.users;
+          if (Array.isArray(data.invites)) invites = data.invites;
+          if (Array.isArray(data.messages)) messages = data.messages;
+          if (Array.isArray(data.announcements)) announcements = data.announcements;
+          if (Array.isArray(data.blockedWords)) blockedWords = data.blockedWords;
+          if (Array.isArray(data.logs)) logs = data.logs;
+          if (data.allPrefs) allPrefs = data.allPrefs;
+          if (data.sessions) sessions = data.sessions;
+          if (typeof data.brandLogo === 'string') brandLogo = data.brandLogo;
+
+          saveLocalOnly();
+          applyBrandLogo();
+          updateMaintenanceUI();
+
+          if (currentUser && enforceActiveSession()) {
+            applyTheme();
+            updateInviteBadges();
+            renderChatList();
+            if (activePeerId) renderMessages();
+            if (!document.getElementById('inviteModal').classList.contains('hidden')) renderInviteLists();
+          }
+          if (!document.getElementById('adminOverlay').classList.contains('hidden')) {
+            renderAdminAll();
+          }
+        } finally {
+          isApplyingRemote = false;
+        }
+      }, err => console.warn('Firestore listener error:', err));
     }
 
     function escapeHtml(str) {
@@ -2156,7 +1571,7 @@
 
     function genRecoveryCode() {
       const part = () => Math.random().toString(36).slice(2, 6).toUpperCase();
-      return `VCH-${part()}-${part()}`;
+      return 'VCH-' + part() + '-' + part();
     }
 
     function isUserExpired(u) {
@@ -2189,7 +1604,7 @@
     }
 
     function applyBrandLogo() {
-      const inner = brandLogo ? `<img src="${brandLogo}" alt="V-Chat Logo" />` : 'V';
+      const inner = brandLogo ? '<img src="' + brandLogo + '" alt="V-Chat Logo" />' : 'V';
       ['loginLogoBtn', 'sidebarLogoBtn', 'emptyStateLogo', 'adminHeaderLogo', 'adminLogoPreview'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = inner;
@@ -2197,52 +1612,36 @@
     }
 
     function markAdminDirty() { adminDirty = true; }
-
-    function captureAdminSnapshot() {
-      adminSnapshot = JSON.stringify({ adminCfg, allPrefs, brandLogo });
-      adminDirty = false;
-    }
-
+    function captureAdminSnapshot() { adminSnapshot = JSON.stringify({ adminCfg, allPrefs, brandLogo }); adminDirty = false; }
     function restoreAdminSnapshot() {
       if (!adminSnapshot) return;
       try {
         const snap = JSON.parse(adminSnapshot);
-        adminCfg = snap.adminCfg;
-        allPrefs = snap.allPrefs;
-        brandLogo = snap.brandLogo;
+        adminCfg = snap.adminCfg; allPrefs = snap.allPrefs; brandLogo = snap.brandLogo;
         applyBrandLogo();
       } catch {}
       adminDirty = false;
     }
 
     function uploadBrandLogo(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const img = new Image();
-      const reader = new FileReader();
+      const file = e.target.files[0]; if (!file) return;
+      const img = new Image(); const reader = new FileReader();
       reader.onload = () => {
         img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = 256;
-          canvas.height = 256;
-          const ctx = canvas.getContext('2d');
-          const size = Math.min(img.width, img.height);
+          const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 256;
+          const ctx = canvas.getContext('2d'); const size = Math.min(img.width, img.height);
           ctx.drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 256, 256);
           brandLogo = canvas.toDataURL('image/png');
-          applyBrandLogo();
-          markAdminDirty();
+          applyBrandLogo(); markAdminDirty();
           toast('Logo staged — click Save & Apply Changes');
         };
         img.src = reader.result;
       };
-      reader.readAsDataURL(file);
-      e.target.value = '';
+      reader.readAsDataURL(file); e.target.value = '';
     }
 
     function resetBrandLogo() {
-      brandLogo = '';
-      applyBrandLogo();
-      markAdminDirty();
+      brandLogo = ''; applyBrandLogo(); markAdminDirty();
       toast('Default logo staged — click Save & Apply Changes');
     }
 
@@ -2252,15 +1651,9 @@
     function isConnected(a, b) {
       return invites.some(i => i.status === 'accepted' && ((i.from === a && i.to === b) || (i.from === b && i.to === a)));
     }
-    function getIncomingPending(uid) {
-      return invites.filter(i => i.to === uid && i.status === 'pending');
-    }
-    function getSentPending(uid) {
-      return invites.filter(i => i.from === uid && i.status === 'pending');
-    }
-    function getUserSentInviteCount(uid) {
-      return invites.filter(i => i.from === uid).length;
-    }
+    function getIncomingPending(uid) { return invites.filter(i => i.to === uid && i.status === 'pending'); }
+    function getSentPending(uid) { return invites.filter(i => i.from === uid && i.status === 'pending'); }
+    function getUserSentInviteCount(uid) { return invites.filter(i => i.from === uid).length; }
     function getAcceptedPeers(uid) {
       const peerIds = new Set();
       invites.forEach(i => {
@@ -2276,8 +1669,7 @@
       if (!currentUser) return;
       const count = getIncomingPending(currentUser.id).length;
       ['sidebarInviteBadge', 'pillInviteBadge'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
+        const el = document.getElementById(id); if (!el) return;
         el.textContent = count;
         el.classList.toggle('hidden', count === 0);
       });
@@ -2287,16 +1679,13 @@
       if (!currentUser) return;
       const lim = currentUser.inviteLimit || 0;
       document.getElementById('inviteLimitInfo').textContent = lim > 0
-        ? `Invites used: ${getUserSentInviteCount(currentUser.id)} / ${lim}`
+        ? 'Invites used: ' + getUserSentInviteCount(currentUser.id) + ' / ' + lim
         : 'Unlimited invites enabled.';
       document.getElementById('inviteFeedback').className = 'hidden';
       renderInviteLists();
       document.getElementById('inviteModal').classList.remove('hidden');
     }
-
-    function closeInviteModal() {
-      document.getElementById('inviteModal').classList.add('hidden');
-    }
+    function closeInviteModal() { document.getElementById('inviteModal').classList.add('hidden'); }
 
     function handleSendInvite(e) {
       e.preventDefault();
@@ -2304,15 +1693,9 @@
       const fb = document.getElementById('inviteFeedback');
       const targetId = document.getElementById('inviteTargetInput').value.trim().toUpperCase();
       const target = users.find(u => u.id.toUpperCase() === targetId);
-      if (!target) {
-        fb.className = 'alert-error'; fb.textContent = 'User ID not found.'; return;
-      }
-      if (target.id === currentUser.id) {
-        fb.className = 'alert-error'; fb.textContent = 'You cannot invite yourself.'; return;
-      }
-      if (isConnected(currentUser.id, target.id)) {
-        fb.className = 'alert-warn'; fb.textContent = 'Already connected with this user.'; return;
-      }
+      if (!target) { fb.className = 'alert-error'; fb.textContent = 'User ID not found.'; return; }
+      if (target.id === currentUser.id) { fb.className = 'alert-error'; fb.textContent = 'You cannot invite yourself.'; return; }
+      if (isConnected(currentUser.id, target.id)) { fb.className = 'alert-warn'; fb.textContent = 'Already connected with this user.'; return; }
       if (invites.some(i => i.status === 'pending' && ((i.from === currentUser.id && i.to === target.id) || (i.from === target.id && i.to === currentUser.id)))) {
         fb.className = 'alert-warn'; fb.textContent = 'An invite is already pending between you.'; return;
       }
@@ -2325,9 +1708,8 @@
       });
       addLog(currentUser.id, target.id, 'INVITE_SENT', 'Sent invite');
       document.getElementById('inviteTargetInput').value = '';
-      fb.className = 'alert-ok'; fb.textContent = `Invite sent to ${target.id}!`;
-      renderInviteLists();
-      renderChatList();
+      fb.className = 'alert-ok'; fb.textContent = 'Invite sent to ' + target.id + '!';
+      renderInviteLists(); renderChatList();
     }
 
     function acceptInvite(invId) {
@@ -2335,85 +1717,44 @@
       if (!inv) return;
       inv.status = 'accepted';
       addLog(currentUser.id, inv.from, 'INVITE_ACCEPTED', 'Accepted invite');
-      renderInviteLists();
-      renderChatList();
-      toast('Invite accepted!');
+      renderInviteLists(); renderChatList(); toast('Invite accepted!');
     }
-
     function declineInvite(invId) {
       const inv = invites.find(x => x.id === invId && x.to === currentUser.id && x.status === 'pending');
       if (!inv) return;
       inv.status = 'declined';
       addLog(currentUser.id, inv.from, 'INVITE_DECLINED', 'Declined invite');
-      renderInviteLists();
-      renderChatList();
-      toast('Invite declined');
+      renderInviteLists(); renderChatList(); toast('Invite declined');
     }
-
-    function startFirestoreListener() {
-      // Safe no-op when Firebase is not configured
-    }
-
     function cancelSentInvite(invId) {
       const inv = invites.find(x => x.id === invId && x.from === currentUser.id && x.status === 'pending');
       if (!inv) return;
       invites = invites.filter(x => x.id !== invId);
       addLog(currentUser.id, inv.to, 'INVITE_CANCELLED', 'Cancelled sent invite');
-      renderInviteLists();
-      renderChatList();
-      toast('Invite cancelled');
+      renderInviteLists(); renderChatList(); toast('Invite cancelled');
     }
 
     function renderInviteLists() {
       if (!currentUser) return;
       const incoming = getIncomingPending(currentUser.id);
       const sent = getSentPending(currentUser.id);
-
       document.getElementById('modalIncomingList').innerHTML = incoming.length
         ? incoming.map(inv => {
             const s = users.find(u => u.id === inv.from);
-            return `
-              <div class="invite-card"><div class="invite-row">
-                <div>
-                  <div style="font-weight:600;font-size:13px;">${escapeHtml(s ? s.name : inv.from)}</div>
-                  <div style="font-size:11px;color:var(--accent);font-family:monospace;">${escapeHtml(inv.from)}</div>
-                </div>
-                <div style="display:flex;gap:5px;">
-                  <button class="btn-primary" style="padding:5px 9px;font-size:11px;" onclick="acceptInvite('${inv.id}')">Accept</button>
-                  <button class="btn-danger" style="padding:5px 9px;font-size:11px;" onclick="declineInvite('${inv.id}')">Decline</button>
-                </div>
-              </div></div>`;
+            return '<div class="invite-card"><div class="invite-row"><div><div style="font-weight:600;font-size:13px;">' + escapeHtml(s ? s.name : inv.from) + '</div><div style="font-size:11px;color:var(--accent);font-family:monospace;">' + escapeHtml(inv.from) + '</div></div><div style="display:flex;gap:5px;"><button class="btn-primary" style="padding:5px 9px;font-size:11px;" onclick="acceptInvite(\'' + inv.id + '\')">Accept</button><button class="btn-danger" style="padding:5px 9px;font-size:11px;" onclick="declineInvite(\'' + inv.id + '\')">Decline</button></div></div></div>';
           }).join('')
-        : `<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0;">No incoming requests.</div>`;
+        : '<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0;">No incoming requests.</div>';
 
       document.getElementById('modalSentList').innerHTML = sent.length
-        ? sent.map(inv => `
-          <div class="invite-card"><div class="invite-row">
-            <div>
-              <div style="font-size:13px;font-family:monospace;font-weight:600;">${escapeHtml(inv.to)}</div>
-              <span class="badge badge-warn">Pending</span>
-            </div>
-            <button class="btn-ghost" style="padding:5px 10px;font-size:11.5px;" onclick="cancelSentInvite('${inv.id}')">Cancel</button>
-          </div></div>`).join('')
-        : `<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0;">No pending sent invites.</div>`;
+        ? sent.map(inv => '<div class="invite-card"><div class="invite-row"><div><div style="font-size:13px;font-family:monospace;font-weight:600;">' + escapeHtml(inv.to) + '</div><span class="badge badge-warn">Pending</span></div><button class="btn-ghost" style="padding:5px 10px;font-size:11.5px;" onclick="cancelSentInvite(\'' + inv.id + '\')">Cancel</button></div></div>').join('')
+        : '<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0;">No pending sent invites.</div>';
     }
 
     function removeConnection() {
       if (!currentUser || !activePeerId || activePeerId === SYS_ID) return;
-      invites = invites.filter(inv =>
-        !(inv.status === 'accepted' &&
-          ((inv.from === currentUser.id && inv.to === activePeerId) || (inv.from === activePeerId && inv.to === currentUser.id)))
-      );
+      invites = invites.filter(inv => !(inv.status === 'accepted' && ((inv.from === currentUser.id && inv.to === activePeerId) || (inv.from === activePeerId && inv.to === currentUser.id))));
       addLog(currentUser.id, activePeerId, 'DISCONNECT', 'Removed chat connection');
-      activePeerId = null;
-      document.getElementById('chatHeader').classList.add('hidden');
-      document.getElementById('inChatSearchBar').classList.add('hidden');
-      document.getElementById('messagesList').classList.add('hidden');
-      document.getElementById('composerWrap').classList.add('hidden');
-      document.getElementById('chatEmpty').classList.remove('hidden');
-      closeMobileChat();
-      renderChatList();
-      toast('Connection removed');
+      closeActiveChat(); toast('Connection removed');
     }
 
     /* =====================================================================
@@ -2423,20 +1764,16 @@
       const uid = currentUser ? currentUser.id : '_global';
       return { ...DEFAULT_PREFS, ...(allPrefs[uid] || {}) };
     }
-
     function applyTheme() {
-      const p = getPrefs();
-      const root = document.documentElement;
+      const p = getPrefs(); const root = document.documentElement;
       if (p.theme === 'dark') root.removeAttribute('data-theme');
       else root.setAttribute('data-theme', p.theme);
-
       root.style.setProperty('--accent', p.accent || '#10b981');
-      root.style.setProperty('--glass-blur', `${p.blur}px`);
+      root.style.setProperty('--glass-blur', p.blur + 'px');
       root.style.setProperty('--bubble-opacity', String(p.bubbleOpacity));
-      root.style.setProperty('--bubble-radius', `${p.radius}px`);
-      root.style.setProperty('--msg-font-size', `${p.fontSize}px`);
+      root.style.setProperty('--bubble-radius', p.radius + 'px');
+      root.style.setProperty('--msg-font-size', p.fontSize + 'px');
       root.style.setProperty('--wallpaper-dim', String(p.wallpaperDim));
-
       if (p.bubbleOut) root.style.setProperty('--bubble-out', p.bubbleOut);
       else root.style.removeProperty('--bubble-out');
       if (p.bubbleIn) root.style.setProperty('--bubble-in', p.bubbleIn);
@@ -2444,7 +1781,7 @@
 
       const wp = document.getElementById('wallpaperLayer');
       if (wp) {
-        if (p.wallpaper === 'custom' && p.wallpaperCustom) { wp.style.backgroundImage = `url("${p.wallpaperCustom}")`; wp.style.backgroundColor = 'transparent'; }
+        if (p.wallpaper === 'custom' && p.wallpaperCustom) { wp.style.backgroundImage = 'url("' + p.wallpaperCustom + '")'; wp.style.backgroundColor = 'transparent'; }
         else if (p.wallpaper === 'doodle') { wp.style.backgroundImage = DOODLE_SVG; wp.style.backgroundColor = 'transparent'; }
         else if (p.wallpaper === 'grad1') wp.style.backgroundImage = 'linear-gradient(135deg, rgba(16,185,129,0.22), rgba(15,118,110,0.32))';
         else if (p.wallpaper === 'grad2') wp.style.backgroundImage = 'linear-gradient(135deg, rgba(49,46,129,0.45), rgba(15,23,42,0.5))';
@@ -2454,16 +1791,12 @@
       }
       document.querySelectorAll('.theme-chip[data-t]').forEach(el => el.classList.toggle('active', el.dataset.t === p.theme));
     }
-
     function setPref(key, val) {
       if (!adminCfg.allowCustomize && currentUser) { toast('Customization is locked by the administrator.'); return; }
       const uid = currentUser ? currentUser.id : '_global';
       allPrefs[uid] = { ...getPrefs(), [key]: val };
-      persist();
-      applyTheme();
-      syncCustomizerControls();
+      persist(); applyTheme(); syncCustomizerControls();
     }
-
     function syncCustomizerControls() {
       const p = getPrefs();
       document.getElementById('prefAccent').value = p.accent;
@@ -2481,111 +1814,139 @@
         document.getElementById('profBio').value = currentUser.bio || '';
       }
     }
-
     function openCustomizer(tab) {
       if (!adminCfg.allowCustomize) { toast('Customization is locked by the administrator.'); return; }
       syncCustomizerControls();
       document.getElementById('customizerDrawer').classList.remove('hidden');
-      const btn = document.querySelector(`.drawer-tabs [data-ctab="${tab}"]`);
+      const btn = document.querySelector('.drawer-tabs [data-ctab="' + tab + '"]');
       if (btn) switchCustomTab(tab, btn);
     }
-
     function closeCustomizer() { document.getElementById('customizerDrawer').classList.add('hidden'); }
     function switchCustomTab(tab, btn) {
       document.querySelectorAll('.drawer-tabs .pill').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      ['theme', 'bubbles', 'profile'].forEach(t => document.getElementById(`ctab-${t}`).classList.toggle('hidden', t !== tab));
+      ['theme', 'bubbles', 'profile'].forEach(t => document.getElementById('ctab-' + t).classList.toggle('hidden', t !== tab));
     }
-
     function uploadAvatar(e) {
       const file = e.target.files[0]; if (!file || !currentUser) return;
-      const r = new FileReader();
-      r.onload = () => {
+      compressImageFile(file, 256, 0.72, 60000, dataUrl => {
         const u = users.find(x => x.id === currentUser.id);
-        if (u) { u.avatar = r.result; currentUser.avatar = r.result; persist(); renderUserAvatar(); renderChatList(); toast('Avatar updated'); }
-      };
-      r.readAsDataURL(file);
+        if (u) { u.avatar = dataUrl; currentUser.avatar = dataUrl; persist(); renderChatList(); toast('Avatar updated'); }
+      });
+      e.target.value = '';
     }
-
     function saveProfile() {
       if (!currentUser) return;
       const name = document.getElementById('profName').value.trim();
       const bio = document.getElementById('profBio').value.trim();
       if (!name) return;
       const u = users.find(x => x.id === currentUser.id);
-      if (u) { u.name = name; u.bio = bio; currentUser.name = name; currentUser.bio = bio; addLog(u.id, u.id, 'PROFILE', 'Updated profile'); renderUserAvatar(); renderChatList(); toast('Profile saved'); }
+      if (u) { u.name = name; u.bio = bio; currentUser.name = name; currentUser.bio = bio; addLog(u.id, u.id, 'PROFILE', 'Updated profile'); renderChatList(); toast('Profile saved'); }
     }
-
     function resetPrefs() {
       const uid = currentUser ? currentUser.id : '_global';
       const curr = getPrefs();
-      allPrefs[uid] = {
-        ...DEFAULT_PREFS,
-        wallpaper: curr.wallpaper,
-        wallpaperCustom: curr.wallpaperCustom,
-        wallpaperDim: curr.wallpaperDim
-      };
+      allPrefs[uid] = { ...DEFAULT_PREFS, wallpaper: curr.wallpaper, wallpaperCustom: curr.wallpaperCustom, wallpaperDim: curr.wallpaperDim };
       persist(); applyTheme(); syncCustomizerControls(); toast('Reset to defaults');
     }
 
     /* =====================================================================
-       AUTH & LOGIN
+       AUTH, LOGIN, SELF-SIGNUP & EASY SHARE
        ===================================================================== */
+    function toggleAuthMode(mode) {
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('signupError').classList.add('hidden');
+      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('authSwitchWrap').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('signupForm').classList.toggle('hidden', mode !== 'signup');
+      document.getElementById('signupSuccessCard').classList.toggle('hidden', mode !== 'success');
+    }
+
+    function handleUserSignup(e) {
+      e.preventDefault();
+      const err = document.getElementById('signupError');
+      if (adminCfg.maintenance) { err.textContent = 'App is under maintenance. Account creation is paused.'; err.classList.remove('hidden'); return; }
+      const name = document.getElementById('suName').value.trim();
+      let id = document.getElementById('suUserId').value.trim().toUpperCase().replace(/\s+/g, '');
+      const passcode = document.getElementById('suPasscode').value.trim();
+      if (!name) { err.textContent = 'Enter your name.'; err.classList.remove('hidden'); return; }
+      if (passcode.length < 4) { err.textContent = 'Passcode must be at least 4 characters.'; err.classList.remove('hidden'); return; }
+      if (!id) {
+        do { id = 'USR-' + Math.floor(1000 + Math.random() * 9000); }
+        while (users.some(u => u.id.toLowerCase() === id.toLowerCase()));
+      } else if (users.some(u => u.id.toLowerCase() === id.toLowerCase())) {
+        err.textContent = 'This User ID already exists. Try another one.'; err.classList.remove('hidden'); return;
+      }
+      err.classList.add('hidden');
+      users.push({ id, name, passcode, bio: 'Self-registered', active: true, muted: false, expiry: '', inviteLimit: 0, avatar: '', createdBy: 'SELF' });
+      addLog(id, 'SYSTEM', 'SELF_SIGNUP', 'User ' + name + ' created their own account');
+      e.target.reset();
+      lastCreatedCreds = { id, name, passcode };
+      document.getElementById('suCreatedId').textContent = id;
+      document.getElementById('suCreatedPass').textContent = passcode;
+      toggleAuthMode('success');
+      toast('Account ' + id + ' created!');
+    }
+
+    function getShareMessage(u) {
+      const link = window.location.origin + window.location.pathname;
+      return 'V-Chat Login Details\nName: ' + u.name + '\nUser ID: ' + u.id + '\nPasscode: ' + u.passcode + '\nLink: ' + link;
+    }
+    function shareCredsText(u) {
+      const text = getShareMessage(u);
+      if (navigator.share) {
+        navigator.share({ title: 'V-Chat Login Details', text }).catch(() => copyText(text, 'Login details copied!'));
+      } else {
+        window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+        copyText(text, 'Copied & opened WhatsApp share!');
+      }
+    }
+    function copyCreatedCreds() { if (lastCreatedCreds) copyText(getShareMessage(lastCreatedCreds), 'Login details copied!'); }
+    function shareCreatedCreds() { if (lastCreatedCreds) shareCredsText(lastCreatedCreds); }
+    function useCreatedAndLogin() {
+      if (!lastCreatedCreds) return;
+      document.getElementById('loginUserId').value = lastCreatedCreds.id;
+      document.getElementById('loginPasscode').value = lastCreatedCreds.passcode;
+      toggleAuthMode('login');
+    }
+
     function handleUserLogin(e) {
       e.preventDefault();
       const id = document.getElementById('loginUserId').value.trim();
       const pin = document.getElementById('loginPasscode').value.trim();
       const err = document.getElementById('loginError');
-
       if (adminCfg.maintenance) {
         addLog(id || 'UNKNOWN', 'SYSTEM', 'BLOCKED_MAINTENANCE', 'Login blocked during maintenance');
         err.textContent = 'App is currently under maintenance. Please try again later.';
-        err.classList.remove('hidden');
-        return;
+        err.classList.remove('hidden'); return;
       }
-
       const user = users.find(u => u.id.toLowerCase() === id.toLowerCase());
       if (!user) {
         addLog(id || 'UNKNOWN', 'SYSTEM', 'LOGIN_FAILED', 'Unknown User ID');
-        err.textContent = 'Invalid User ID. Contact the V-Chat administrator.';
-        err.classList.remove('hidden');
-        return;
+        err.textContent = 'Invalid User ID. Contact the V-Chat administrator or create a new ID below.';
+        err.classList.remove('hidden'); return;
       }
       if (!user.active) {
         addLog(user.id, 'SYSTEM', 'BLOCKED_SUSPENDED', 'Suspended account attempted login');
-        err.textContent = 'This User ID has been suspended.';
-        err.classList.remove('hidden');
-        return;
+        err.textContent = 'This User ID has been suspended.'; err.classList.remove('hidden'); return;
       }
       if (isUserExpired(user)) {
-        addLog(user.id, 'SYSTEM', 'BLOCKED_EXPIRED', `Expired on ${user.expiry}`);
-        err.textContent = `This User ID expired on ${user.expiry}. Contact the administrator.`;
-        err.classList.remove('hidden');
-        return;
+        addLog(user.id, 'SYSTEM', 'BLOCKED_EXPIRED', 'Expired on ' + user.expiry);
+        err.textContent = 'This User ID expired on ' + user.expiry + '. Contact the administrator.'; err.classList.remove('hidden'); return;
       }
       if (user.passcode !== pin) {
         addLog(user.id, 'SYSTEM', 'LOGIN_FAILED', 'Incorrect passcode');
-        err.textContent = 'Incorrect passcode.';
-        err.classList.remove('hidden');
-        return;
+        err.textContent = 'Incorrect passcode.'; err.classList.remove('hidden'); return;
       }
-
       err.classList.add('hidden');
-      currentUser = user;
-      activePeerId = null;
+      currentUser = user; activePeerId = null;
       currentSessionToken = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
       sessions[user.id] = currentSessionToken;
       addLog(user.id, 'SYSTEM', 'LOGIN_SUCCESS', 'User signed in');
-
       document.getElementById('loginGate').classList.add('hidden');
       document.getElementById('appFrame').classList.remove('hidden');
       document.getElementById('activeUserLabel').textContent = user.id;
-      closeActiveChat();
-      renderUserAvatar();
-      applyTheme();
-      applyBrandLogo();
-      updateInviteBadges();
-      renderChatList();
+      closeActiveChat(); applyTheme(); applyBrandLogo(); updateInviteBadges(); renderChatList();
     }
 
     function handleLogout(reason, skipTokenDelete) {
@@ -2593,25 +1954,19 @@
         if (!skipTokenDelete) delete sessions[currentUser.id];
         addLog(currentUser.id, 'SYSTEM', 'LOGOUT', reason || 'User signed out');
       }
-      currentUser = null;
-      currentSessionToken = null;
-      closeActiveChat();
+      currentUser = null; currentSessionToken = null; closeActiveChat();
       document.getElementById('appFrame').classList.add('hidden');
       document.getElementById('appFrame').classList.remove('mobile-chat-open');
       document.getElementById('loginGate').classList.remove('hidden');
       document.getElementById('loginPasscode').value = '';
       document.getElementById('loginError').classList.add('hidden');
-      updateMaintenanceUI();
+      toggleAuthMode('login'); updateMaintenanceUI();
     }
 
     function closeActiveChat() {
-      activePeerId = null;
-      cancelReply();
-      cancelAttach();
-      const searchBar = document.getElementById('inChatSearchBar');
-      if (searchBar) searchBar.classList.add('hidden');
-      const searchInput = document.getElementById('inChatSearchInput');
-      if (searchInput) searchInput.value = '';
+      activePeerId = null; cancelReply(); cancelAttach();
+      const sb = document.getElementById('inChatSearchBar'); if (sb) sb.classList.add('hidden');
+      const si = document.getElementById('inChatSearchInput'); if (si) si.value = '';
       document.getElementById('chatHeader').classList.add('hidden');
       document.getElementById('messagesList').classList.add('hidden');
       document.getElementById('composerWrap').classList.add('hidden');
@@ -2620,185 +1975,98 @@
       if (currentUser) renderChatList();
     }
 
-    function renderUserAvatar() {
-      const el = document.getElementById('railAvatar');
-      if (!currentUser || !el) return;
-      el.innerHTML = currentUser.avatar ? `<img src="${currentUser.avatar}" alt="" />` : currentUser.name.slice(0, 2).toUpperCase();
-    }
-
     /* =====================================================================
        SIDEBAR CHAT LIST, ANNOUNCEMENTS & MESSAGING
        ===================================================================== */
     function getUserAnnouncements(uid) {
       return announcements.filter(a => (a.to === 'ALL' || a.to === uid) && !(a.deletedBy || []).includes(uid));
     }
-
     function userDeleteAnnouncement(annId) {
       if (!currentUser) return;
-      const ann = announcements.find(a => a.id === annId);
-      if (!ann) return;
+      const ann = announcements.find(a => a.id === annId); if (!ann) return;
       if (!ann.deletedBy) ann.deletedBy = [];
       if (!ann.deletedBy.includes(currentUser.id)) ann.deletedBy.push(currentUser.id);
-      persist();
-      renderChatList();
-      renderMessages();
-      toast('Announcement deleted from your account');
+      persist(); renderChatList(); renderMessages(); toast('Announcement deleted from your account');
     }
-
     function setFilter(f) {
       currentFilter = f;
       document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.toggle('active', p.dataset.filter === f));
       renderChatList();
     }
-
     function renderListEmptyCard(title, subtitle, showInviteBtn) {
-      const logoInner = brandLogo ? `<img src="${brandLogo}" alt="V-Chat Logo" />` : 'V';
-      return `
-        <div class="chat-list-empty">
-          <div class="brand-circle empty-list-logo">${logoInner}</div>
-          <div class="empty-list-title">${escapeHtml(title)}</div>
-          <div class="empty-list-sub">${escapeHtml(subtitle)}</div>
-          ${showInviteBtn ? `<button class="btn-primary" onclick="openInviteModal()">+ Send Invite</button>` : ''}
-        </div>`;
+      const logoInner = brandLogo ? '<img src="' + brandLogo + '" alt="V-Chat Logo" />' : 'V';
+      return '<div class="chat-list-empty"><div class="brand-circle empty-list-logo">' + logoInner + '</div><div class="empty-list-title">' + escapeHtml(title) + '</div><div class="empty-list-sub">' + escapeHtml(subtitle) + '</div>' + (showInviteBtn ? '<button class="btn-primary" onclick="openInviteModal()">+ Send Invite</button>' : '') + '</div>';
     }
 
     function renderChatList() {
       if (!currentUser) return;
       updateInviteBadges();
       const list = document.getElementById('chatList');
-
       if (currentFilter === 'invites') {
         const incoming = getIncomingPending(currentUser.id);
         const sent = getSentPending(currentUser.id);
         if (!incoming.length && !sent.length) {
-          list.innerHTML = renderListEmptyCard(
-            'No pending invites',
-            'Send an invite using a User ID to start a private chat.',
-            true
-          );
-          return;
+          list.innerHTML = renderListEmptyCard('No pending invites', 'Send an invite using a User ID to start a private chat.', true); return;
         }
-        let html = `<button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="openInviteModal()">+ Send Invite</button>`;
+        let html = '<button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="openInviteModal()">+ Send Invite</button>';
         if (incoming.length) {
-          html += `<div class="field-label" style="margin:6px 4px;">Incoming Requests</div>`;
+          html += '<div class="field-label" style="margin:6px 4px;">Incoming Requests</div>';
           html += incoming.map(inv => {
             const s = users.find(u => u.id === inv.from);
-            return `<div class="invite-card"><div class="invite-row">
-              <div><div style="font-weight:600;font-size:13.5px;">${escapeHtml(s ? s.name : inv.from)}</div><div style="font-size:11px;color:var(--accent);font-family:monospace;">${escapeHtml(inv.from)}</div></div>
-              <div style="display:flex;gap:4px;">
-                <button class="btn-primary" style="padding:5px 9px;font-size:11px;" onclick="acceptInvite('${inv.id}')">Accept</button>
-                <button class="btn-danger" style="padding:5px 9px;font-size:11px;" onclick="declineInvite('${inv.id}')">Decline</button>
-              </div>
-            </div></div>`;
+            return '<div class="invite-card"><div class="invite-row"><div><div style="font-weight:600;font-size:13.5px;">' + escapeHtml(s ? s.name : inv.from) + '</div><div style="font-size:11px;color:var(--accent);font-family:monospace;">' + escapeHtml(inv.from) + '</div></div><div style="display:flex;gap:4px;"><button class="btn-primary" style="padding:5px 9px;font-size:11px;" onclick="acceptInvite(\'' + inv.id + '\')">Accept</button><button class="btn-danger" style="padding:5px 9px;font-size:11px;" onclick="declineInvite(\'' + inv.id + '\')">Decline</button></div></div></div>';
           }).join('');
         }
         if (sent.length) {
-          html += `<div class="field-label" style="margin:10px 4px 4px;">Sent (Pending)</div>`;
-          html += sent.map(inv => `<div class="invite-card"><div class="invite-row">
-            <div><div style="font-size:13px;font-family:monospace;font-weight:600;">${escapeHtml(inv.to)}</div><span class="badge badge-warn">Pending</span></div>
-            <button class="btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="cancelSentInvite('${inv.id}')">Cancel</button>
-          </div></div>`).join('');
+          html += '<div class="field-label" style="margin:10px 4px 4px;">Sent (Pending)</div>';
+          html += sent.map(inv => '<div class="invite-card"><div class="invite-row"><div><div style="font-size:13px;font-family:monospace;font-weight:600;">' + escapeHtml(inv.to) + '</div><span class="badge badge-warn">Pending</span></div><button class="btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="cancelSentInvite(\'' + inv.id + '\')">Cancel</button></div></div>').join('');
         }
-        list.innerHTML = html;
-        return;
+        list.innerHTML = html; return;
       }
 
       const q = document.getElementById('searchChatsInput').value.trim().toLowerCase();
       let html = '';
-
-      // System Announcements pseudo-chat
       const userAnns = getUserAnnouncements(currentUser.id);
-      if (userAnns.length && (!q || 'system announcements'.includes(q) || userAnns.some(a => a.text.toLowerCase().includes(q)))) {
+      if (userAnns.length && (!q || 'system announcements'.includes(q) || userAnns.some(a => (a.text || '').toLowerCase().includes(q)))) {
         const unreadAnn = userAnns.filter(a => !(a.readBy || []).includes(currentUser.id)).length;
         if (currentFilter !== 'unread' || unreadAnn > 0) {
           const lastA = userAnns[0];
-          html += `
-            <button class="chat-item ${activePeerId === SYS_ID ? 'active' : ''}" onclick="openChat('${SYS_ID}')">
-              <div class="avatar avatar-sys">📢</div>
-              <div class="chat-meta">
-                <div class="chat-meta-top">
-                  <span class="chat-name">System Announcements</span>
-                  <span class="chat-time">${escapeHtml(lastA.time.split(',')[1] || '')}</span>
-                </div>
-                <div class="chat-meta-top" style="margin-top:2px;">
-                  <span class="chat-preview">${escapeHtml(lastA.text)}</span>
-                  ${unreadAnn ? `<span class="unread-badge">${unreadAnn}</span>` : ''}
-                </div>
-              </div>
-            </button>`;
+          html += '<button class="chat-item ' + (activePeerId === SYS_ID ? 'active' : '') + '" onclick="openChat(\'' + SYS_ID + '\')"><div class="avatar avatar-sys">📢</div><div class="chat-meta"><div class="chat-meta-top"><span class="chat-name">System Announcements</span><span class="chat-time">' + escapeHtml((lastA.time || '').split(',')[1] || '') + '</span></div><div class="chat-meta-top" style="margin-top:2px;"><span class="chat-preview">' + escapeHtml(lastA.text || '📷 Image') + '</span>' + (unreadAnn ? '<span class="unread-badge">' + unreadAnn + '</span>' : '') + '</div></div></button>';
         }
       }
 
       const acceptedPeers = getAcceptedPeers(currentUser.id);
       const items = acceptedPeers.filter(p => {
-        const convo = messages.filter(m =>
-          ((m.from === currentUser.id && m.to === p.id) || (m.from === p.id && m.to === currentUser.id)) &&
-          !(m.deletedBy || []).includes(currentUser.id)
-        );
+        const convo = messages.filter(m => ((m.from === currentUser.id && m.to === p.id) || (m.from === p.id && m.to === currentUser.id)) && !(m.deletedBy || []).includes(currentUser.id));
         if (currentFilter === 'unread' && !convo.some(m => m.from === p.id && !m.read)) return false;
-        if (q) {
-          if (!p.name.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q) && !convo.some(m => (m.text || '').toLowerCase().includes(q))) return false;
-        }
+        if (q && !p.name.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q) && !convo.some(m => (m.text || '').toLowerCase().includes(q))) return false;
         return true;
       });
 
       html += items.map(p => {
-        const convo = messages.filter(m =>
-          ((m.from === currentUser.id && m.to === p.id) || (m.from === p.id && m.to === currentUser.id)) &&
-          !(m.deletedBy || []).includes(currentUser.id)
-        );
+        const convo = messages.filter(m => ((m.from === currentUser.id && m.to === p.id) || (m.from === p.id && m.to === currentUser.id)) && !(m.deletedBy || []).includes(currentUser.id));
         const last = convo[convo.length - 1];
         const unread = convo.filter(m => m.from === p.id && !m.read).length;
-        const avatarHtml = p.avatar ? `<img src="${p.avatar}" alt="" />` : p.name.slice(0, 2).toUpperCase();
-        return `
-          <button class="chat-item ${activePeerId === p.id ? 'active' : ''}" onclick="openChat('${p.id}')">
-            <div class="avatar">${avatarHtml}</div>
-            <div class="chat-meta">
-              <div class="chat-meta-top">
-                <span class="chat-name">${escapeHtml(p.name)}</span>
-                <span class="chat-time">${last ? escapeHtml(last.time) : ''}</span>
-              </div>
-              <div class="chat-meta-top" style="margin-top:2px;">
-                <span class="chat-preview">${last ? escapeHtml(last.text || '📷 Photo') : escapeHtml(p.bio || p.id)}</span>
-                ${unread ? `<span class="unread-badge">${unread}</span>` : ''}
-              </div>
-            </div>
-          </button>`;
+        const avatarHtml = p.avatar ? '<img src="' + p.avatar + '" alt="" />' : escapeHtml(p.name.slice(0, 2).toUpperCase());
+        return '<button class="chat-item ' + (activePeerId === p.id ? 'active' : '') + '" onclick="openChat(\'' + p.id + '\')"><div class="avatar">' + avatarHtml + '</div><div class="chat-meta"><div class="chat-meta-top"><span class="chat-name">' + escapeHtml(p.name) + '</span><span class="chat-time">' + (last ? escapeHtml(last.time) : '') + '</span></div><div class="chat-meta-top" style="margin-top:2px;"><span class="chat-preview">' + (last ? escapeHtml(last.text || '📷 Photo') : escapeHtml(p.bio || p.id)) + '</span>' + (unread ? '<span class="unread-badge">' + unread + '</span>' : '') + '</div></div></button>';
       }).join('');
 
       if (!html) {
-        if (currentFilter === 'unread') {
-          html = renderListEmptyCard(
-            'No unread messages',
-            'You are all caught up across your connected chats.',
-            false
-          );
-        } else {
-          html = renderListEmptyCard(
-            'No accepted chats yet',
-            'Send an invite using a User ID to start chatting.',
-            true
-          );
-        }
+        html = currentFilter === 'unread'
+          ? renderListEmptyCard('No unread messages', 'You are all caught up across your connected chats.', false)
+          : renderListEmptyCard('No accepted chats yet', 'Send an invite using a User ID to start chatting.', true);
       }
       list.innerHTML = html;
     }
 
     function updateHeaderTicker() {
       ['peerNameWrap', 'peerStatusWrap'].forEach(wrapId => {
-        const wrap = document.getElementById(wrapId);
-        if (!wrap) return;
-        const textEl = wrap.querySelector('.ticker-text');
-        if (!textEl) return;
-        wrap.classList.remove('scrolling');
-        wrap.style.removeProperty('--ticker-dist');
-        wrap.style.removeProperty('--ticker-dur');
+        const wrap = document.getElementById(wrapId); if (!wrap) return;
+        const textEl = wrap.querySelector('.ticker-text'); if (!textEl) return;
+        wrap.classList.remove('scrolling'); wrap.style.removeProperty('--ticker-dist'); wrap.style.removeProperty('--ticker-dur');
         const overflow = textEl.scrollWidth - wrap.clientWidth;
         if (overflow > 4) {
-          const dist = overflow + 12;
-          const dur = Math.max(6, Math.min(18, dist / 28 + 3.5));
-          wrap.style.setProperty('--ticker-dist', `${dist}px`);
-          wrap.style.setProperty('--ticker-dur', `${dur.toFixed(1)}s`);
+          const dist = overflow + 12; const dur = Math.max(6, Math.min(18, dist / 28 + 3.5));
+          wrap.style.setProperty('--ticker-dist', dist + 'px'); wrap.style.setProperty('--ticker-dur', dur.toFixed(1) + 's');
           wrap.classList.add('scrolling');
         }
       });
@@ -2807,7 +2075,6 @@
     function openChat(peerId) {
       if (!enforceActiveSession()) return;
       activePeerId = peerId;
-
       document.getElementById('chatHeader').classList.remove('hidden');
       document.getElementById('chatEmpty').classList.add('hidden');
       document.getElementById('messagesList').classList.remove('hidden');
@@ -2815,7 +2082,7 @@
 
       if (peerId === SYS_ID) {
         announcements.forEach(a => {
-          if ((a.to === 'ALL' || a.to === currentUser.id)) {
+          if (a.to === 'ALL' || a.to === currentUser.id) {
             if (!a.readBy) a.readBy = [];
             if (!a.readBy.includes(currentUser.id)) a.readBy.push(currentUser.id);
           }
@@ -2826,36 +2093,25 @@
         document.getElementById('peerAvatar').innerHTML = '📢';
         document.getElementById('disconnectPeerBtn').classList.add('hidden');
         document.getElementById('composerWrap').classList.add('hidden');
-        requestAnimationFrame(updateHeaderTicker);
-        renderChatList();
-        renderMessages();
-        return;
+        requestAnimationFrame(updateHeaderTicker); renderChatList(); renderMessages(); return;
       }
 
       if (!isConnected(currentUser.id, peerId)) { toast('Connection not accepted.'); return; }
-      const peer = users.find(u => u.id === peerId);
-      if (!peer) return;
-
+      const peer = users.find(u => u.id === peerId); if (!peer) return;
       messages.forEach(m => { if (m.from === peerId && m.to === currentUser.id) m.read = true; });
       persist();
-
       document.getElementById('disconnectPeerBtn').classList.remove('hidden');
       document.getElementById('composerWrap').classList.remove('hidden');
       const isMuted = !!currentUser.muted;
       document.getElementById('mutedBanner').classList.toggle('hidden', !isMuted);
       document.getElementById('composerRow').classList.toggle('hidden', isMuted);
-
       document.getElementById('peerName').textContent = peer.name;
-      document.getElementById('peerStatus').textContent = peer.active ? `${peer.id} · Connected` : 'Suspended';
-      document.getElementById('peerAvatar').innerHTML = peer.avatar ? `<img src="${peer.avatar}" alt="" />` : peer.name.slice(0, 2).toUpperCase();
-      requestAnimationFrame(updateHeaderTicker);
-
-      renderChatList();
-      renderMessages();
+      document.getElementById('peerStatus').textContent = peer.active ? peer.id + ' · Connected' : 'Suspended';
+      document.getElementById('peerAvatar').innerHTML = peer.avatar ? '<img src="' + peer.avatar + '" alt="" />' : escapeHtml(peer.name.slice(0, 2).toUpperCase());
+      requestAnimationFrame(updateHeaderTicker); renderChatList(); renderMessages();
     }
 
     function closeMobileChat() { document.getElementById('appFrame').classList.remove('mobile-chat-open'); }
-
     function toggleInChatSearch(force) {
       const bar = document.getElementById('inChatSearchBar');
       const show = force !== undefined ? force : bar.classList.contains('hidden');
@@ -2872,66 +2128,35 @@
       if (activePeerId === SYS_ID) {
         let anns = [...getUserAnnouncements(currentUser.id)].reverse();
         if (q) anns = anns.filter(a => (a.text || '').toLowerCase().includes(q));
-        if (!anns.length) {
-          box.innerHTML = `<div class="date-divider">${q ? 'No matching announcements.' : 'No announcements.'}</div>`;
-          return;
-        }
-        box.innerHTML = `<div class="date-divider">Official Announcements</div>` + anns.map(a => `
-          <div class="msg-row sys">
-            <div class="msg-actions">
-              <button onclick="userDeleteAnnouncement('${a.id}')" title="Delete for me">🗑</button>
-            </div>
-            <div class="msg-bubble">
-              <div style="font-size:10.5px;color:#a5b4fc;font-weight:700;margin-bottom:4px;">V-Chat Admin</div>
-              ${a.image ? `<img src="${a.image}" class="msg-img" style="margin:0 auto 6px;" alt="announcement" />` : ''}
-              ${a.text ? `<div>${escapeHtml(a.text)}</div>` : ''}
-              <div class="msg-meta" style="justify-content:center;">${escapeHtml(a.time)}</div>
-            </div>
-          </div>`).join('');
-        box.scrollTop = box.scrollHeight;
-        return;
+        if (!anns.length) { box.innerHTML = '<div class="date-divider">' + (q ? 'No matching announcements.' : 'No announcements.') + '</div>'; return; }
+        box.innerHTML = '<div class="date-divider">Official Announcements</div>' + anns.map(a =>
+          '<div class="msg-row sys"><div class="msg-actions"><button onclick="userDeleteAnnouncement(\'' + a.id + '\')" title="Delete for me">🗑</button></div><div class="msg-bubble"><div style="font-size:10.5px;color:#a5b4fc;font-weight:700;margin-bottom:4px;">V-Chat Admin</div>' +
+          (a.image ? '<img src="' + a.image + '" class="msg-img" style="margin:0 auto 6px;" alt="announcement" />' : '') +
+          (a.text ? '<div>' + escapeHtml(a.text) + '</div>' : '') +
+          '<div class="msg-meta" style="justify-content:center;">' + escapeHtml(a.time) + '</div></div></div>'
+        ).join('');
+        box.scrollTop = box.scrollHeight; return;
       }
 
-      let convo = messages.filter(m =>
-        ((m.from === currentUser.id && m.to === activePeerId) || (m.from === activePeerId && m.to === currentUser.id)) &&
-        !(m.deletedBy || []).includes(currentUser.id)
-      );
+      let convo = messages.filter(m => ((m.from === currentUser.id && m.to === activePeerId) || (m.from === activePeerId && m.to === currentUser.id)) && !(m.deletedBy || []).includes(currentUser.id));
       if (q) convo = convo.filter(m => (m.text || '').toLowerCase().includes(q));
-
-      if (!convo.length) {
-        box.innerHTML = `<div class="date-divider">${q ? 'No matching messages.' : 'No messages yet. Say hello!'}</div>`;
-        return;
-      }
+      if (!convo.length) { box.innerHTML = '<div class="date-divider">' + (q ? 'No matching messages.' : 'No messages yet. Say hello!') + '</div>'; return; }
 
       const showTicks = getPrefs().readReceipts;
-      box.innerHTML = `<div class="date-divider">V-Chat Private View</div>` + convo.map(m => {
+      box.innerHTML = '<div class="date-divider">V-Chat Private View</div>' + convo.map(m => {
         const isOut = m.from === currentUser.id;
-        const replyHtml = m.replyText ? `<div class="msg-reply-box">${escapeHtml(m.replyText)}</div>` : '';
-        const imgHtml = m.image ? `<img src="${m.image}" class="msg-img" alt="attachment" />` : '';
-        const reacts = m.reactions && m.reactions.length
-          ? `<div class="msg-reactions">${m.reactions.map(r => `<span class="reaction-chip">${r}</span>`).join('')}</div>`
-          : '';
+        const replyHtml = m.replyText ? '<div class="msg-reply-box">' + escapeHtml(m.replyText) + '</div>' : '';
+        const imgHtml = m.image ? '<img src="' + m.image + '" class="msg-img" alt="attachment" />' : '';
+        const reacts = m.reactions && m.reactions.length ? '<div class="msg-reactions">' + m.reactions.map(r => '<span class="reaction-chip">' + r + '</span>').join('') + '</div>' : '';
         const ticks = isOut && showTicks ? (m.read ? '✓✓' : '✓') : '';
-        return `
-          <div class="msg-row ${isOut ? 'out' : 'in'}">
-            <div class="msg-actions">
-              <button onclick="reactMsg('${m.id}','👍')">👍</button>
-              <button onclick="reactMsg('${m.id}','❤️')">❤️</button>
-              <button onclick="setReply('${m.id}')">↩</button>
-              <button onclick="copyMsg('${m.id}')">📋</button>
-              <button onclick="deleteMsg('${m.id}')">🗑</button>
-            </div>
-            <div class="msg-bubble">
-              ${replyHtml}
-              ${imgHtml}
-              <div>${escapeHtml(m.text)}</div>
-              <div class="msg-meta">
-                <span>${escapeHtml(m.time)}</span>
-                ${ticks ? `<span style="color:${m.read ? '#38bdf8' : 'inherit'}">${ticks}</span>` : ''}
-              </div>
-            </div>
-            ${reacts}
-          </div>`;
+        return '<div class="msg-row ' + (isOut ? 'out' : 'in') + '"><div class="msg-actions">' +
+          '<button onclick="reactMsg(\'' + m.id + '\',\'👍\')">👍</button>' +
+          '<button onclick="reactMsg(\'' + m.id + '\',\'❤️\')">❤️</button>' +
+          '<button onclick="setReply(\'' + m.id + '\')">↩</button>' +
+          '<button onclick="copyMsg(\'' + m.id + '\')">📋</button>' +
+          '<button onclick="deleteMsg(\'' + m.id + '\')">🗑</button></div>' +
+          '<div class="msg-bubble">' + replyHtml + imgHtml + '<div>' + escapeHtml(m.text) + '</div>' +
+          '<div class="msg-meta"><span>' + escapeHtml(m.time) + '</span>' + (ticks ? '<span style="color:' + (m.read ? '#38bdf8' : 'inherit') + '">' + ticks + '</span>' : '') + '</div></div>' + reacts + '</div>';
       }).join('');
       box.scrollTop = box.scrollHeight;
     }
@@ -2940,50 +2165,33 @@
       if (!enforceActiveSession() || !activePeerId || activePeerId === SYS_ID) return;
       if (currentUser.muted) { toast('Your account is muted (Read-Only mode).'); return; }
       if (!isConnected(currentUser.id, activePeerId)) return;
-
       const input = document.getElementById('msgInput');
       const text = input.value.trim();
       if (!text && !pendingImage) return;
-
-      // Auto-moderation check
       if (text && blockedWords.length) {
         const lower = text.toLowerCase();
         const hit = blockedWords.find(w => w && lower.includes(w.toLowerCase()));
         if (hit) {
-          addLog(currentUser.id, activePeerId, 'MOD_BLOCKED_WORD', `Blocked keyword: "${hit}" in "${text.slice(0, 60)}"`);
-          toast('Message blocked: contains a restricted word.');
-          return;
+          addLog(currentUser.id, activePeerId, 'MOD_BLOCKED_WORD', 'Blocked keyword: "' + hit + '"');
+          toast('Message blocked: contains a restricted word.'); return;
         }
       }
-
       messages.push({
         id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        from: currentUser.id,
-        to: activePeerId,
-        text,
-        image: pendingImage,
+        from: currentUser.id, to: activePeerId, text, image: pendingImage,
         replyText: replyToMsg ? (replyToMsg.text || '📷 Photo') : null,
         reactions: [],
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        date: new Date().toLocaleDateString(),
-        read: false
+        date: new Date().toLocaleDateString(), read: false
       });
       addLog(currentUser.id, activePeerId, 'MESSAGE', text || '[Image]');
-      input.value = '';
-      cancelReply();
-      cancelAttach();
-      renderChatList();
-      renderMessages();
+      input.value = ''; cancelReply(); cancelAttach(); renderChatList(); renderMessages();
     }
-
-    function handleComposerKey(e) {
-      if (e.key === 'Enter' && !e.shiftKey && getPrefs().enterToSend) { e.preventDefault(); sendMessage(); }
-    }
-
+    function handleComposerKey(e) { if (e.key === 'Enter' && !e.shiftKey && getPrefs().enterToSend) { e.preventDefault(); sendMessage(); } }
     function setReply(id) {
       const m = messages.find(x => x.id === id); if (!m) return;
       replyToMsg = m;
-      document.getElementById('replyBarText').textContent = `Replying to: ${m.text || 'Photo'}`;
+      document.getElementById('replyBarText').textContent = 'Replying to: ' + (m.text || 'Photo');
       document.getElementById('replyBar').classList.remove('hidden');
     }
     function cancelReply() { replyToMsg = null; document.getElementById('replyBar').classList.add('hidden'); }
@@ -2992,30 +2200,31 @@
     function handleImageAttach(e) {
       if (currentUser && currentUser.muted) { toast('Account is muted.'); return; }
       const file = e.target.files[0]; if (!file) return;
-      const r = new FileReader();
-      r.onload = () => { pendingImage = r.result; document.getElementById('attachBarText').textContent = `Attached: ${file.name}`; document.getElementById('attachBar').classList.remove('hidden'); };
-      r.readAsDataURL(file);
+      document.getElementById('attachBarText').textContent = 'Optimizing image...';
+      document.getElementById('attachBar').classList.remove('hidden');
+      compressImageFile(file, 960, 0.72, 180000, dataUrl => {
+        pendingImage = dataUrl;
+        const approxKb = Math.round((dataUrl.length * 0.75) / 1024);
+        document.getElementById('attachBarText').textContent = 'Attached: ' + file.name + ' (~' + approxKb + ' KB)';
+        document.getElementById('attachBar').classList.remove('hidden');
+      });
     }
     function cancelAttach() { pendingImage = null; document.getElementById('attachBar').classList.add('hidden'); document.getElementById('imageInput').value = ''; }
-
     function reactMsg(id, emoji) {
       const m = messages.find(x => x.id === id); if (!m) return;
       if (!m.reactions) m.reactions = [];
-      m.reactions.push(emoji);
-      persist(); renderMessages();
+      m.reactions.push(emoji); persist(); renderMessages();
     }
 
     /* =====================================================================
-       HIDDEN OWNER / ADMIN SETUP, UNLOCK & FORGOT RECOVERY
+       HIDDEN OWNER / ADMIN PANEL
        ===================================================================== */
     let logoClicks = 0, logoTimer = null;
     function handleSecretLogoClick() {
-      logoClicks++;
-      clearTimeout(logoTimer);
+      logoClicks++; clearTimeout(logoTimer);
       if (logoClicks >= 5) { logoClicks = 0; openOwnerModal(); return; }
       logoTimer = setTimeout(() => { logoClicks = 0; }, 2000);
     }
-
     function openOwnerModal() {
       const isSetup = !adminCfg.passcode;
       document.getElementById('ownerSetupForm').classList.toggle('hidden', !isSetup);
@@ -3024,7 +2233,6 @@
       document.getElementById('ownerSetupError').classList.add('hidden');
       document.getElementById('ownerAuthError').classList.add('hidden');
       document.getElementById('ownerRecoverError').classList.add('hidden');
-
       if (isSetup) {
         tempSetupCode = genRecoveryCode();
         document.getElementById('setupRecoveryCodeText').textContent = tempSetupCode;
@@ -3037,41 +2245,26 @@
       }
       document.getElementById('ownerAuthModal').classList.remove('hidden');
     }
-
     function closeOwnerModal() { document.getElementById('ownerAuthModal').classList.add('hidden'); }
-
     function handleOwnerSetup(e) {
       e.preventDefault();
       const pass = document.getElementById('setupPassInput').value.trim();
       const conf = document.getElementById('setupPassConfirm').value.trim();
       const email = document.getElementById('setupRecoveryEmail').value.trim();
       const err = document.getElementById('ownerSetupError');
-
       if (pass.length < 4) { err.textContent = 'Passcode must be at least 4 characters.'; err.classList.remove('hidden'); return; }
       if (pass !== conf) { err.textContent = 'Passcodes do not match.'; err.classList.remove('hidden'); return; }
       if (!email) { err.textContent = 'Recovery email is required.'; err.classList.remove('hidden'); return; }
-
-      adminCfg.passcode = pass;
-      adminCfg.recoveryEmail = email;
-      adminCfg.recoveryCode = tempSetupCode;
-      persist();
-      closeOwnerModal();
-      openAdminOverlay();
+      adminCfg.passcode = pass; adminCfg.recoveryEmail = email; adminCfg.recoveryCode = tempSetupCode;
+      persist(); closeOwnerModal(); openAdminOverlay();
     }
-
     function handleOwnerUnlock(e) {
       e.preventDefault();
       const val = document.getElementById('ownerPassInput').value.trim();
       const err = document.getElementById('ownerAuthError');
-      if (val !== adminCfg.passcode) {
-        err.textContent = 'Incorrect owner passcode.';
-        err.classList.remove('hidden');
-        return;
-      }
-      closeOwnerModal();
-      openAdminOverlay();
+      if (val !== adminCfg.passcode) { err.textContent = 'Incorrect owner passcode.'; err.classList.remove('hidden'); return; }
+      closeOwnerModal(); openAdminOverlay();
     }
-
     function showOwnerForgotForm() {
       document.getElementById('ownerUnlockForm').classList.add('hidden');
       document.getElementById('ownerForgotForm').classList.remove('hidden');
@@ -3079,34 +2272,20 @@
       document.getElementById('ownerModalTitle').textContent = 'Recover Owner Passcode';
       document.getElementById('ownerModalDesc').textContent = 'Verify with your saved Recovery Email and Backup Recovery Code.';
     }
-
     function handleOwnerRecover(e) {
       e.preventDefault();
       const email = document.getElementById('recoverEmail').value.trim().toLowerCase();
       const code = document.getElementById('recoverCode').value.trim().toUpperCase();
       const newPass = document.getElementById('recoverNewPass').value.trim();
       const err = document.getElementById('ownerRecoverError');
-
       if (email !== (adminCfg.recoveryEmail || '').toLowerCase() || code !== (adminCfg.recoveryCode || '').toUpperCase()) {
-        err.textContent = 'Recovery email or backup code does not match.';
-        err.classList.remove('hidden');
-        return;
+        err.textContent = 'Recovery email or backup code does not match.'; err.classList.remove('hidden'); return;
       }
-      if (newPass.length < 4) {
-        err.textContent = 'New passcode must be at least 4 characters.';
-        err.classList.remove('hidden');
-        return;
-      }
-
-      adminCfg.passcode = newPass;
-      adminCfg.recoveryCode = genRecoveryCode(); // Rotate backup code
-      persist();
-      addLog('OWNER', 'SECURITY', 'PASSCODE_RECOVERED', 'Passcode reset & recovery code rotated');
-      closeOwnerModal();
-      openAdminOverlay();
-      toast(`Passcode reset! New backup code: ${adminCfg.recoveryCode}`);
+      if (newPass.length < 4) { err.textContent = 'New passcode must be at least 4 characters.'; err.classList.remove('hidden'); return; }
+      adminCfg.passcode = newPass; adminCfg.recoveryCode = genRecoveryCode();
+      persist(); addLog('OWNER', 'SECURITY', 'PASSCODE_RECOVERED', 'Passcode reset & recovery code rotated');
+      closeOwnerModal(); openAdminOverlay(); toast('Passcode reset! New backup code: ' + adminCfg.recoveryCode);
     }
-
     function openAdminOverlay() {
       captureAdminSnapshot();
       document.getElementById('adminOverlay').classList.remove('hidden');
@@ -3115,31 +2294,23 @@
     }
     function closeAdminPanel() {
       if (adminDirty) {
-        openConfirmModal(
-          'Unsaved Changes',
-          'You have unsaved changes in the Admin Panel. Close without saving and discard them?',
-          () => {
-            restoreAdminSnapshot();
-            document.getElementById('adminOverlay').classList.add('hidden');
-            toast('Changes discarded');
-          }
-        );
+        openConfirmModal('Unsaved Changes', 'You have unsaved changes in the Admin Panel. Close without saving and discard them?', () => {
+          restoreAdminSnapshot(); document.getElementById('adminOverlay').classList.add('hidden'); toast('Changes discarded');
+        });
         return;
       }
       document.getElementById('adminOverlay').classList.add('hidden');
     }
-
     function switchAdminTab(tab, btn) {
       document.querySelectorAll('.admin-tabs .pill').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       ['overview', 'users', 'invites', 'inspector', 'search', 'moderation', 'audit', 'settings'].forEach(t => {
-        document.getElementById(`atab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById('atab-' + t).classList.toggle('hidden', t !== tab);
       });
       renderAdminAll();
     }
 
     function renderAdminAll() {
-      // Overview KPIs
       const onlineCount = Object.keys(sessions).filter(uid => users.some(u => u.id === uid && u.active)).length;
       const mutedCount = users.filter(u => u.muted).length;
       const inactiveCount = users.filter(u => !u.active || isUserExpired(u)).length;
@@ -3157,30 +2328,21 @@
       document.getElementById('kpiBlocked').textContent = blockedCount;
       document.getElementById('overviewStatusText').textContent = adminCfg.maintenance
         ? 'Maintenance Mode is ON — non-admin users are currently blocked.'
-        : `System Online · ${blockedWords.length} blocked keyword(s) active · ${announcements.length} announcement(s) sent.`;
-
-      // Settings sync
+        : 'System Online · ' + blockedWords.length + ' blocked keyword(s) active · ' + announcements.length + ' announcement(s) sent.';
       document.getElementById('adminMaintenance').checked = !!adminCfg.maintenance;
       document.getElementById('adminAllowCust').checked = !!adminCfg.allowCustomize;
       document.getElementById('adminRecEmailInput').value = adminCfg.recoveryEmail || '';
       document.getElementById('adminRecCodeDisplay').textContent = adminCfg.recoveryCode || 'NOT SET';
 
-      renderAdminUsers();
-      populateAdminDropdowns();
-      renderAdminInvites();
-      renderInspector();
-      renderGlobalSearch();
-      renderAdminAnnouncements();
-      renderBlockedWords();
-      renderAuditTable();
+      renderAdminUsers(); populateAdminDropdowns(); renderAdminInvites();
+      renderInspector(); renderGlobalSearch(); renderAdminAnnouncements();
+      renderBlockedWords(); renderAuditTable();
     }
 
-    /* ---- Users & Access Control ---- */
     function generateRandomCreds() {
       document.getElementById('newUserId').value = 'USR-' + Math.floor(1000 + Math.random() * 9000);
       document.getElementById('newUserPass').value = String(Math.floor(1000 + Math.random() * 9000));
     }
-
     function adminCreateUser(e) {
       e.preventDefault();
       let id = document.getElementById('newUserId').value.trim().toUpperCase();
@@ -3191,73 +2353,51 @@
       const expiry = document.getElementById('newUserExpiry').value || '';
       const inviteLimit = Math.max(0, Number(document.getElementById('newUserInvLimit').value || 0));
       const bio = document.getElementById('newUserBio').value.trim();
-
-      users.push({ id, name, passcode, bio, active: true, muted: false, expiry, inviteLimit, avatar: '' });
-      addLog('OWNER', id, 'CREATE_USER', `Created ${name} (Limit: ${inviteLimit || '∞'})`);
-      e.target.reset();
-      renderAdminAll();
-      toast(`Created ${id}`);
+      users.push({ id, name, passcode, bio, active: true, muted: false, expiry, inviteLimit, avatar: '', createdBy: 'ADMIN' });
+      addLog('OWNER', id, 'CREATE_USER', 'Created ' + name + ' (Limit: ' + (inviteLimit || '∞') + ')');
+      e.target.reset(); renderAdminAll(); toast('Created ' + id);
     }
-
     function renderAdminUsers() {
       const tb = document.getElementById('adminUsersTable');
-      if (!users.length) { tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:20px;">No User IDs created yet.</td></tr>`; return; }
+      if (!users.length) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:20px;">No User IDs created yet.</td></tr>'; return; }
       tb.innerHTML = users.map(u => {
         const pin = revealedPins[u.id] ? escapeHtml(u.passcode) : '••••';
         const expired = isUserExpired(u);
-        const statusBadge = !u.active
-          ? `<span class="badge badge-off">Suspended</span>`
-          : expired
-            ? `<span class="badge badge-off">Expired</span>`
-            : u.muted
-              ? `<span class="badge badge-warn">Muted</span>`
-              : `<span class="badge badge-ok">Active</span>`;
-        const onlineDot = sessions[u.id] ? `<span class="badge badge-info" style="margin-left:4px;">Online</span>` : '';
-        return `
-          <tr>
-            <td style="font-family:monospace;font-weight:600;white-space:nowrap;">${escapeHtml(u.id)}${onlineDot}</td>
-            <td>${escapeHtml(u.name)}</td>
-            <td style="font-family:monospace;white-space:nowrap;">${pin} <button onclick="togglePin('${u.id}')" style="color:var(--accent);margin-left:4px;">👁</button></td>
-            <td>${statusBadge}</td>
-            <td style="font-size:11.5px;white-space:nowrap;">${u.expiry ? escapeHtml(u.expiry) : 'Never'}</td>
-            <td style="font-size:11.5px;">${u.inviteLimit > 0 ? `${getUserSentInviteCount(u.id)}/${u.inviteLimit}` : '∞'}</td>
-            <td style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button class="btn-ghost" style="padding:4px 7px;font-size:11px;" onclick="copyCreds('${u.id}')">Copy</button>
-              <button class="btn-ghost" style="padding:4px 7px;font-size:11px;" onclick="resetUserPin('${u.id}')">Reset PIN</button>
-              <button class="btn-warn" style="padding:4px 7px;font-size:11px;" onclick="toggleMuteUser('${u.id}')">${u.muted ? 'Unmute' : 'Mute'}</button>
-              <button class="btn-ghost" style="padding:4px 7px;font-size:11px;" onclick="toggleSuspend('${u.id}')">${u.active ? 'Suspend' : 'Activate'}</button>
-              <button class="btn-warn" style="padding:4px 7px;font-size:11px;" onclick="forceLogoutUser('${u.id}')">Kill Session</button>
-              <button class="btn-danger" style="padding:4px 7px;font-size:11px;" onclick="deleteUser('${u.id}')">Delete</button>
-            </td>
-          </tr>`;
+        const statusBadge = !u.active ? '<span class="badge badge-off">Suspended</span>'
+          : expired ? '<span class="badge badge-off">Expired</span>'
+          : u.muted ? '<span class="badge badge-warn">Muted</span>'
+          : '<span class="badge badge-ok">Active</span>';
+        const onlineDot = sessions[u.id] ? '<span class="badge badge-info" style="margin-left:4px;">Online</span>' : '';
+        const selfBadge = u.createdBy === 'SELF' ? '<span class="badge badge-warn" style="margin-left:4px;">Self</span>' : '';
+        return '<tr>' +
+          '<td style="font-family:monospace;font-weight:600;white-space:nowrap;">' + escapeHtml(u.id) + onlineDot + selfBadge + '</td>' +
+          '<td>' + escapeHtml(u.name) + '</td>' +
+          '<td style="font-family:monospace;white-space:nowrap;">' + pin + ' <button onclick="togglePin(\'' + u.id + '\')" style="color:var(--accent);margin-left:4px;">👁</button></td>' +
+          '<td>' + statusBadge + '</td>' +
+          '<td style="font-size:11.5px;white-space:nowrap;">' + (u.expiry ? escapeHtml(u.expiry) : 'Never') + '</td>' +
+          '<td style="font-size:11.5px;">' + (u.inviteLimit > 0 ? getUserSentInviteCount(u.id) + '/' + u.inviteLimit : '∞') + '</td>' +
+          '<td><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
+            '<button class="btn-ghost" style="padding:4px 7px;font-size:11px;" onclick="copyCreds(\'' + u.id + '\')">Copy</button>' +
+            '<button class="btn-primary" style="padding:4px 7px;font-size:11px;" onclick="shareCreds(\'' + u.id + '\')">Share</button>' +
+            '<button class="btn-ghost" style="padding:4px 7px;font-size:11px;" onclick="resetUserPin(\'' + u.id + '\')">Reset PIN</button>' +
+            '<button class="btn-warn" style="padding:4px 7px;font-size:11px;" onclick="toggleMuteUser(\'' + u.id + '\')">' + (u.muted ? 'Unmute' : 'Mute') + '</button>' +
+            '<button class="btn-ghost" style="padding:4px 7px;font-size:11px;" onclick="toggleSuspend(\'' + u.id + '\')">' + (u.active ? 'Suspend' : 'Activate') + '</button>' +
+            '<button class="btn-warn" style="padding:4px 7px;font-size:11px;" onclick="forceLogoutUser(\'' + u.id + '\')">Kill Session</button>' +
+            '<button class="btn-danger" style="padding:4px 7px;font-size:11px;" onclick="deleteUser(\'' + u.id + '\')">Delete</button>' +
+          '</div></td></tr>';
       }).join('');
     }
-
-    function togglePin(id) {
-      revealedPins[id] = !revealedPins[id];
-      renderAdminUsers();
-    }
-
-    function copyCreds(id) {
-      const u = users.find(x => x.id === id);
-      if (!u) return;
-      copyText(`User ID: ${u.id}\nPasscode: ${u.passcode}`, `Copied credentials for ${id}`);
-    }
-
+    function togglePin(id) { revealedPins[id] = !revealedPins[id]; renderAdminUsers(); }
+    function copyCreds(id) { const u = users.find(x => x.id === id); if (u) copyText(getShareMessage(u), 'Copied credentials for ' + id); }
+    function shareCreds(id) { const u = users.find(x => x.id === id); if (u) shareCredsText(u); }
     function resetUserPin(id) {
-      const u = users.find(x => x.id === id);
-      if (!u) return;
+      const u = users.find(x => x.id === id); if (!u) return;
       const newPin = String(Math.floor(1000 + Math.random() * 9000));
-      u.passcode = newPin;
-      revealedPins[id] = true;
-      addLog('OWNER', id, 'RESET_PIN', `PIN reset to ${newPin}`);
-      renderAdminUsers();
-      toast(`New PIN for ${id}: ${newPin}`);
+      u.passcode = newPin; revealedPins[id] = true;
+      addLog('OWNER', id, 'RESET_PIN', 'PIN reset to ' + newPin); renderAdminUsers(); toast('New PIN for ' + id + ': ' + newPin);
     }
-
     function toggleMuteUser(id) {
-      const u = users.find(x => x.id === id);
-      if (!u) return;
+      const u = users.find(x => x.id === id); if (!u) return;
       u.muted = !u.muted;
       addLog('OWNER', id, u.muted ? 'MUTE_USER' : 'UNMUTE_USER', u.muted ? 'Set to Read-Only' : 'Restored messaging');
       renderAdminAll();
@@ -3265,30 +2405,22 @@
         currentUser.muted = u.muted;
         if (activePeerId && activePeerId !== SYS_ID) openChat(activePeerId);
       }
-      toast(u.muted ? `${id} muted` : `${id} unmuted`);
+      toast(u.muted ? id + ' muted' : id + ' unmuted');
     }
-
     function toggleSuspend(id) {
-      const u = users.find(x => x.id === id);
-      if (!u) return;
-      u.active = !u.active;
-      if (!u.active) delete sessions[id];
-      addLog('OWNER', id, u.active ? 'ACTIVATE' : 'SUSPEND', `Status changed to ${u.active ? 'Active' : 'Suspended'}`);
+      const u = users.find(x => x.id === id); if (!u) return;
+      u.active = !u.active; if (!u.active) delete sessions[id];
+      addLog('OWNER', id, u.active ? 'ACTIVATE' : 'SUSPEND', 'Status changed to ' + (u.active ? 'Active' : 'Suspended'));
       renderAdminAll();
       if (currentUser && currentUser.id === id && !u.active) enforceActiveSession();
-      toast(u.active ? `${id} activated` : `${id} suspended`);
+      toast(u.active ? id + ' activated' : id + ' suspended');
     }
-
     function forceLogoutUser(id) {
-      delete sessions[id];
-      addLog('OWNER', id, 'FORCE_LOGOUT', 'Killed active session');
-      renderAdminAll();
-      if (currentUser && currentUser.id === id) enforceActiveSession();
-      toast(`Session ended for ${id}`);
+      delete sessions[id]; addLog('OWNER', id, 'FORCE_LOGOUT', 'Killed active session');
+      renderAdminAll(); if (currentUser && currentUser.id === id) enforceActiveSession(); toast('Session ended for ' + id);
     }
-
     function deleteUser(id) {
-      openConfirmModal('Delete User', `Permanently delete User ID ${id} and remove their connections?`, () => {
+      openConfirmModal('Delete User', 'Permanently delete User ID ' + id + ' and remove their connections?', () => {
         users = users.filter(u => u.id !== id);
         invites = invites.filter(i => i.from !== id && i.to !== id);
         delete sessions[id];
@@ -3298,22 +2430,17 @@
           if (currentUser.id === id) handleLogout('Account deleted', true);
           else renderChatList();
         }
-        toast(`Deleted ${id}`);
+        toast('Deleted ' + id);
       });
     }
-
     function deleteMsg(id) {
       if (!currentUser) return;
-      const m = messages.find(x => x.id === id);
-      if (!m) return;
+      const m = messages.find(x => x.id === id); if (!m) return;
       if (!m.deletedBy) m.deletedBy = [];
       if (!m.deletedBy.includes(currentUser.id)) m.deletedBy.push(currentUser.id);
       addLog(currentUser.id, activePeerId || 'CHAT', 'USER_DELETE_MSG', 'Deleted message from user view (preserved for Admin)');
-      renderMessages();
-      renderChatList();
-      toast('Message deleted from your chat');
+      renderMessages(); renderChatList(); toast('Message deleted from your chat');
     }
-
     function userClearMyChat() {
       if (!currentUser || !activePeerId) return;
       if (activePeerId === SYS_ID) {
@@ -3324,10 +2451,7 @@
               if (!a.deletedBy.includes(currentUser.id)) a.deletedBy.push(currentUser.id);
             }
           });
-          persist();
-          renderChatList();
-          renderMessages();
-          toast('Announcements cleared from your view');
+          persist(); renderChatList(); renderMessages(); toast('Announcements cleared from your view');
         });
         return;
       }
@@ -3339,43 +2463,30 @@
           }
         });
         addLog(currentUser.id, activePeerId, 'USER_CLEAR_CHAT', 'Cleared chat from user view (preserved for Admin)');
-        renderMessages();
-        renderChatList();
-        toast('Chat cleared from your view');
+        renderMessages(); renderChatList(); toast('Chat cleared from your view');
       });
     }
 
-    /* ---- Dropdowns, Invites & Force Connect ---- */
     function populateAdminDropdowns() {
-      const opts = users.map(u => `<option value="${u.id}">${escapeHtml(u.name)} (${u.id})</option>`).join('');
-      const fallback = `<option value="">No users</option>`;
+      const opts = users.map(u => '<option value="' + u.id + '">' + escapeHtml(u.name) + ' (' + u.id + ')</option>').join('');
+      const fallback = '<option value="">No users</option>';
       ['fcUserA', 'fcUserB', 'inspUserA', 'inspUserB'].forEach((id, idx) => {
-        const el = document.getElementById(id);
-        const prev = el.value;
+        const el = document.getElementById(id); const prev = el.value;
         el.innerHTML = opts || fallback;
         if (prev && users.some(u => u.id === prev)) el.value = prev;
         else if (idx % 2 === 1 && users.length > 1) el.selectedIndex = 1;
       });
-      const bSel = document.getElementById('broadcastTarget');
-      const prevB = bSel.value;
-      bSel.innerHTML = `<option value="ALL">ALL Active Users</option>` + opts;
+      const bSel = document.getElementById('broadcastTarget'); const prevB = bSel.value;
+      bSel.innerHTML = '<option value="ALL">ALL Active Users</option>' + opts;
       if (prevB) bSel.value = prevB;
-
       const wpSel = document.getElementById('adminWpUser');
       if (wpSel) {
-        const prevW = wpSel.value;
-        wpSel.innerHTML = opts || fallback;
+        const prevW = wpSel.value; wpSel.innerHTML = opts || fallback;
         if (prevW && users.some(u => u.id === prevW)) wpSel.value = prevW;
         syncAdminWpUI();
       }
     }
-
-    /* ---- Per-User Wallpaper Management (Admin Only) ---- */
-    function getSelectedWpUserId() {
-      const sel = document.getElementById('adminWpUser');
-      return sel ? sel.value : '';
-    }
-
+    function getSelectedWpUserId() { const sel = document.getElementById('adminWpUser'); return sel ? sel.value : ''; }
     function syncAdminWpUI() {
       const uid = getSelectedWpUserId();
       const dimInput = document.getElementById('adminWpDim');
@@ -3383,63 +2494,36 @@
       if (!uid || !dimInput || !dimVal) return;
       const p = { ...DEFAULT_PREFS, ...(allPrefs[uid] || {}) };
       const pct = Math.round((p.wallpaperDim || 0) * 100);
-      dimInput.value = pct;
-      dimVal.textContent = pct;
+      dimInput.value = pct; dimVal.textContent = pct;
     }
-
     function adminSetUserWallpaper(style) {
-      const uid = getSelectedWpUserId();
-      if (!uid) { toast('Select a User ID first'); return; }
+      const uid = getSelectedWpUserId(); if (!uid) { toast('Select a User ID first'); return; }
       allPrefs[uid] = { ...DEFAULT_PREFS, ...(allPrefs[uid] || {}), wallpaper: style };
-      markAdminDirty();
-      addLog('OWNER', uid, 'WALLPAPER_SET', `Preset staged: ${style}`);
-      toast(`Wallpaper staged for ${uid} — click Save & Apply Changes`);
+      markAdminDirty(); addLog('OWNER', uid, 'WALLPAPER_SET', 'Preset staged: ' + style);
+      toast('Wallpaper staged for ' + uid + ' — click Save & Apply Changes');
     }
-
     function adminUploadUserWallpaper(e) {
-      const file = e.target.files[0];
-      const uid = getSelectedWpUserId();
-      if (!file) return;
+      const file = e.target.files[0]; const uid = getSelectedWpUserId(); if (!file) return;
       if (!uid) { toast('Select a User ID first'); e.target.value = ''; return; }
-      const r = new FileReader();
-      r.onload = () => {
-        allPrefs[uid] = {
-          ...DEFAULT_PREFS,
-          ...(allPrefs[uid] || {}),
-          wallpaper: 'custom',
-          wallpaperCustom: r.result
-        };
-        markAdminDirty();
-        addLog('OWNER', uid, 'WALLPAPER_UPLOAD', 'Custom image staged');
-        toast(`Custom wallpaper staged for ${uid} — click Save & Apply Changes`);
-        e.target.value = '';
-      };
-      r.readAsDataURL(file);
+      compressImageFile(file, 960, 0.65, 160000, dataUrl => {
+        allPrefs[uid] = { ...DEFAULT_PREFS, ...(allPrefs[uid] || {}), wallpaper: 'custom', wallpaperCustom: dataUrl };
+        markAdminDirty(); addLog('OWNER', uid, 'WALLPAPER_UPLOAD', 'Custom compressed image staged');
+        toast('Custom wallpaper staged for ' + uid + ' — click Save & Apply Changes');
+      });
+      e.target.value = '';
     }
-
     function adminSetUserWallpaperDim(pct) {
       const uid = getSelectedWpUserId();
-      const dimVal = document.getElementById('adminWpDimVal');
-      if (dimVal) dimVal.textContent = pct;
+      const dimVal = document.getElementById('adminWpDimVal'); if (dimVal) dimVal.textContent = pct;
       if (!uid) return;
       allPrefs[uid] = { ...DEFAULT_PREFS, ...(allPrefs[uid] || {}), wallpaperDim: pct / 100 };
       markAdminDirty();
     }
-
     function adminResetUserWallpaper() {
-      const uid = getSelectedWpUserId();
-      if (!uid) { toast('Select a User ID first'); return; }
-      allPrefs[uid] = {
-        ...DEFAULT_PREFS,
-        ...(allPrefs[uid] || {}),
-        wallpaper: 'doodle',
-        wallpaperCustom: '',
-        wallpaperDim: 0
-      };
-      syncAdminWpUI();
-      markAdminDirty();
-      addLog('OWNER', uid, 'WALLPAPER_RESET', 'Reset staged');
-      toast(`Wallpaper reset staged for ${uid} — click Save & Apply Changes`);
+      const uid = getSelectedWpUserId(); if (!uid) { toast('Select a User ID first'); return; }
+      allPrefs[uid] = { ...DEFAULT_PREFS, ...(allPrefs[uid] || {}), wallpaper: 'doodle', wallpaperCustom: '', wallpaperDim: 0 };
+      syncAdminWpUI(); markAdminDirty(); addLog('OWNER', uid, 'WALLPAPER_RESET', 'Reset staged');
+      toast('Wallpaper reset staged for ' + uid + ' — click Save & Apply Changes');
     }
 
     function adminForceConnect() {
@@ -3449,120 +2533,98 @@
       if (isConnected(a, b)) { toast('Already connected'); return; }
       invites = invites.filter(i => !((i.from === a && i.to === b) || (i.from === b && i.to === a)));
       invites.unshift({ id: 'inv_fc_' + Date.now(), from: a, to: b, status: 'accepted', time: new Date().toLocaleString() });
-      addLog('OWNER', `${a} ↔ ${b}`, 'FORCE_CONNECT', 'Admin connected users directly');
-      renderAdminAll();
-      if (currentUser) renderChatList();
-      toast(`Connected ${a} and ${b}`);
+      addLog('OWNER', a + ' ↔ ' + b, 'FORCE_CONNECT', 'Admin connected users directly');
+      renderAdminAll(); if (currentUser) renderChatList(); toast('Connected ' + a + ' and ' + b);
     }
-
     function adminForceDisconnect() {
       const a = document.getElementById('fcUserA').value;
       const b = document.getElementById('fcUserB').value;
       if (!a || !b || a === b) { toast('Select two different User IDs'); return; }
       invites = invites.filter(i => !((i.from === a && i.to === b) || (i.from === b && i.to === a)));
-      addLog('OWNER', `${a} ↔ ${b}`, 'FORCE_DISCONNECT', 'Admin removed connection');
-      renderAdminAll();
-      if (currentUser) renderChatList();
-      toast(`Disconnected ${a} and ${b}`);
+      addLog('OWNER', a + ' ↔ ' + b, 'FORCE_DISCONNECT', 'Admin removed connection');
+      renderAdminAll(); if (currentUser) renderChatList(); toast('Disconnected ' + a + ' and ' + b);
     }
-
     function renderAdminInvites() {
       const tb = document.getElementById('adminInvitesTable');
-      if (!invites.length) { tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No invites recorded.</td></tr>`; return; }
+      if (!invites.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No invites recorded.</td></tr>'; return; }
       tb.innerHTML = invites.map(i => {
         const cls = i.status === 'accepted' ? 'badge-ok' : (i.status === 'pending' ? 'badge-warn' : 'badge-off');
-        return `
-          <tr>
-            <td style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(i.time)}</td>
-            <td style="font-family:monospace;">${escapeHtml(i.from)}</td>
-            <td style="font-family:monospace;">${escapeHtml(i.to)}</td>
-            <td><span class="badge ${cls}">${i.status}</span></td>
-            <td><button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteInvite('${i.id}')">Remove</button></td>
-          </tr>`;
+        return '<tr><td style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">' + escapeHtml(i.time) + '</td><td style="font-family:monospace;">' + escapeHtml(i.from) + '</td><td style="font-family:monospace;">' + escapeHtml(i.to) + '</td><td><span class="badge ' + cls + '">' + i.status + '</span></td><td><button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteInvite(\'' + i.id + '\')">Remove</button></td></tr>';
       }).join('');
     }
     function adminDeleteInvite(id) { invites = invites.filter(i => i.id !== id); persist(); renderAdminAll(); if (currentUser) renderChatList(); }
 
-    /* ---- Conversation Inspector ---- */
+    /* Live Server safe: never include a literal closing body tag inside script */
+    function viewAdminImage(msgId) {
+      const m = messages.find(x => x.id === msgId); if (!m || !m.image) return;
+      const win = window.open();
+      if (win) win.document.write('<title>V-Chat Image</title><body style="margin:0;background:#04161a;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="' + m.image + '" style="max-width:96vw;max-height:96vh;object-fit:contain;border-radius:10px;" /><' + '/bo' + 'dy>');
+    }
+
     function renderInspector() {
       const a = document.getElementById('inspUserA').value;
       const b = document.getElementById('inspUserB').value;
       const box = document.getElementById('inspectorChat');
-      if (!a || !b || a === b) { box.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Select two different User IDs.</div>`; return; }
+      if (!a || !b || a === b) { box.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Select two different User IDs.</div>'; return; }
       const convo = messages.filter(m => (m.from === a && m.to === b) || (m.from === b && m.to === a));
-      if (!convo.length) { box.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">No messages between ${a} and ${b}.</div>`; return; }
-      box.innerHTML = convo.map(m => `
-        <div class="msg-row ${m.from === a ? 'out' : 'in'}" style="max-width:85%;">
-          <div class="msg-bubble">
-            <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:3px;">
-              <span style="font-size:10.5px;color:var(--accent);font-family:monospace;">${m.from} → ${m.to}</span>
-              <button onclick="adminDeleteMessage('${m.id}')" style="font-size:11px;color:#fda4af;">🗑 Delete</button>
-            </div>
-            <div>${escapeHtml(m.text || '📷 Photo')}</div>
-            <div class="msg-meta">${escapeHtml(m.time)}</div>
-          </div>
-        </div>`).join('');
+      if (!convo.length) { box.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">No messages between ' + escapeHtml(a) + ' and ' + escapeHtml(b) + '.</div>'; return; }
+      box.innerHTML = convo.map(m => {
+        const imgHtml = m.image ? '<img src="' + m.image + '" class="msg-img" alt="sent image" style="cursor:pointer;max-width:240px;border-radius:10px;margin:4px 0;" onclick="viewAdminImage(\'' + m.id + '\')" title="Click to view full size" />' : '';
+        const textHtml = m.text ? '<div>' + escapeHtml(m.text) + '</div>' : (!m.image ? '<div>[Empty]</div>' : '');
+        return '<div class="msg-row ' + (m.from === a ? 'out' : 'in') + '" style="max-width:85%;"><div class="msg-bubble"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:3px;"><span style="font-size:10.5px;color:var(--accent);font-family:monospace;">' + escapeHtml(m.from) + ' → ' + escapeHtml(m.to) + '</span><button onclick="adminDeleteMessage(\'' + m.id + '\')" style="font-size:11px;color:#fda4af;">🗑 Delete</button></div>' + imgHtml + textHtml + '<div class="msg-meta">' + escapeHtml(m.time) + '</div></div></div>';
+      }).join('');
     }
-
     function adminDeleteMessage(id) {
       messages = messages.filter(m => m.id !== id);
       addLog('OWNER', id, 'DELETE_MSG', 'Deleted message from inspector');
-      renderAdminAll();
-      if (currentUser && activePeerId) renderMessages();
+      renderAdminAll(); if (currentUser && activePeerId) renderMessages();
     }
-
     function adminClearConversation() {
       const a = document.getElementById('inspUserA').value;
       const b = document.getElementById('inspUserB').value;
       if (!a || !b || a === b) return;
-      openConfirmModal('Clear Conversation', `Delete ALL messages between ${a} and ${b}?`, () => {
+      openConfirmModal('Clear Conversation', 'Delete ALL messages between ' + a + ' and ' + b + '?', () => {
         messages = messages.filter(m => !((m.from === a && m.to === b) || (m.from === b && m.to === a)));
-        addLog('OWNER', `${a} ↔ ${b}`, 'CLEAR_CHAT', 'Cleared entire conversation');
-        renderAdminAll();
-        if (currentUser && activePeerId) renderMessages();
+        addLog('OWNER', a + ' ↔ ' + b, 'CLEAR_CHAT', 'Cleared entire conversation');
+        renderAdminAll(); if (currentUser && activePeerId) renderMessages();
       });
     }
 
-    /* ---- Global Search ---- */
     function renderGlobalSearch() {
       const q = document.getElementById('globalSearchInput').value.trim().toLowerCase();
       const tb = document.getElementById('globalSearchTable');
       const matches = q ? messages.filter(m => (m.text || '').toLowerCase().includes(q)) : messages.slice(-25).reverse();
-      if (!matches.length) { tb.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:18px;">No matching messages.</td></tr>`; return; }
-      tb.innerHTML = matches.map(m => `
-        <tr>
-          <td style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(m.time)}</td>
-          <td style="font-family:monospace;white-space:nowrap;">${escapeHtml(m.from)} → ${escapeHtml(m.to)}</td>
-          <td>${escapeHtml(m.text || '[Image]')}</td>
-          <td style="display:flex;gap:6px;">
-            <button class="btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="jumpToInspector('${m.from}','${m.to}')">Inspect</button>
-            <button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteMessage('${m.id}')">Delete</button>
-          </td>
-        </tr>`).join('');
+      if (!matches.length) { tb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:18px;">No matching messages.</td></tr>'; return; }
+      tb.innerHTML = matches.map(m => {
+        const imgThumb = m.image ? '<img src="' + m.image + '" alt="img" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--glass-border);cursor:pointer;display:block;margin-bottom:4px;" onclick="viewAdminImage(\'' + m.id + '\')" title="Click to view full size" />' : '';
+        return '<tr>' +
+          '<td style="font-size:11px;color:var(--text-muted);white-space:nowrap;">' + escapeHtml(m.time) + '</td>' +
+          '<td style="font-family:monospace;white-space:nowrap;">' + escapeHtml(m.from) + ' → ' + escapeHtml(m.to) + '</td>' +
+          '<td>' + imgThumb + escapeHtml(m.text || (m.image ? '[Image]' : '')) + '</td>' +
+          '<td><div style="display:flex;gap:6px;align-items:center;">' +
+            '<button class="btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="jumpToInspector(\'' + m.from + '\',\'' + m.to + '\')">Inspect</button>' +
+            '<button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteMessage(\'' + m.id + '\')">Delete</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
     }
-
     function jumpToInspector(a, b) {
-      document.getElementById('inspUserA').value = a;
-      document.getElementById('inspUserB').value = b;
-      const btn = document.querySelector('.admin-tabs [data-atab="inspector"]');
-      switchAdminTab('inspector', btn);
+      document.getElementById('inspUserA').value = a; document.getElementById('inspUserB').value = b;
+      const btn = document.querySelector('.admin-tabs [data-atab="inspector"]'); switchAdminTab('inspector', btn);
     }
 
-    /* ---- Broadcast & Blocked Words ---- */
     function handleBroadcastImageAttach(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        pendingBroadcastImage = r.result;
-        document.getElementById('broadcastImageName').textContent = file.name;
+      const file = e.target.files[0]; if (!file) return;
+      document.getElementById('broadcastImageName').textContent = 'Compressing...';
+      compressImageFile(file, 960, 0.72, 180000, dataUrl => {
+        pendingBroadcastImage = dataUrl;
+        const approxKb = Math.round((dataUrl.length * 0.75) / 1024);
+        document.getElementById('broadcastImageName').textContent = file.name + ' (~' + approxKb + ' KB)';
         document.getElementById('broadcastImagePreview').src = pendingBroadcastImage;
         document.getElementById('broadcastImagePreviewWrap').classList.remove('hidden');
         document.getElementById('broadcastImageClearBtn').classList.remove('hidden');
-      };
-      r.readAsDataURL(file);
+      });
     }
-
     function cancelBroadcastImage() {
       pendingBroadcastImage = null;
       document.getElementById('broadcastImageInput').value = '';
@@ -3571,182 +2633,114 @@
       document.getElementById('broadcastImagePreviewWrap').classList.add('hidden');
       document.getElementById('broadcastImageClearBtn').classList.add('hidden');
     }
-
     function sendBroadcast(e) {
       e.preventDefault();
       const to = document.getElementById('broadcastTarget').value;
       const text = document.getElementById('broadcastText').value.trim();
-      if (!text && !pendingBroadcastImage) {
-        toast('Enter announcement text or attach an image.');
-        return;
-      }
-      announcements.unshift({
-        id: 'ann_' + Date.now(),
-        to,
-        text,
-        image: pendingBroadcastImage || null,
-        time: new Date().toLocaleString(),
-        readBy: []
-      });
+      if (!text && !pendingBroadcastImage) { toast('Enter announcement text or attach an image.'); return; }
+      announcements.unshift({ id: 'ann_' + Date.now(), to, text, image: pendingBroadcastImage || null, time: new Date().toLocaleString(), readBy: [] });
       addLog('OWNER', to, 'BROADCAST', text ? text.slice(0, 80) : '[Image]');
-      document.getElementById('broadcastText').value = '';
-      cancelBroadcastImage();
-      renderAdminAll();
-      if (currentUser) renderChatList();
-      toast('Announcement sent');
+      document.getElementById('broadcastText').value = ''; cancelBroadcastImage();
+      renderAdminAll(); if (currentUser) renderChatList(); toast('Announcement sent');
     }
-
     function renderAdminAnnouncements() {
-      const tb = document.getElementById('adminAnnouncementsTable');
-      if (!tb) return;
-      if (!announcements.length) {
-        tb.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">No announcements sent yet.</td></tr>`;
-        return;
-      }
-      tb.innerHTML = announcements.map(a => `
-        <tr>
-          <td style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${escapeHtml(a.time)}</td>
-          <td style="font-family:monospace;white-space:nowrap;">${escapeHtml(a.to)}</td>
-          <td>${escapeHtml(a.text || '[Image]')}${a.image ? ' 📷' : ''}</td>
-          <td><button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteAnnouncement('${a.id}')">Delete</button></td>
-        </tr>`).join('');
+      const tb = document.getElementById('adminAnnouncementsTable'); if (!tb) return;
+      if (!announcements.length) { tb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">No announcements sent yet.</td></tr>'; return; }
+      tb.innerHTML = announcements.map(a =>
+        '<tr><td style="font-size:11px;color:var(--text-muted);white-space:nowrap;">' + escapeHtml(a.time) + '</td><td style="font-family:monospace;white-space:nowrap;">' + escapeHtml(a.to) + '</td><td>' + escapeHtml(a.text || '[Image]') + (a.image ? ' 📷' : '') + '</td><td><button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteAnnouncement(\'' + a.id + '\')">Delete</button></td></tr>'
+      ).join('');
     }
-
     function adminDeleteAnnouncement(annId) {
       openConfirmModal('Delete Announcement', 'Delete this announcement for ALL users?', () => {
         announcements = announcements.filter(a => a.id !== annId);
-        addLog('OWNER', 'BROADCAST', 'DELETE_ANNOUNCEMENT', `Deleted announcement ${annId}`);
+        addLog('OWNER', 'BROADCAST', 'DELETE_ANNOUNCEMENT', 'Deleted announcement ' + annId);
         renderAdminAll();
-        if (currentUser) {
-          renderChatList();
-          if (activePeerId === SYS_ID) renderMessages();
-        }
+        if (currentUser) { renderChatList(); if (activePeerId === SYS_ID) renderMessages(); }
         toast('Announcement deleted for everyone');
       });
     }
-
     function addBlockedWords(e) {
       e.preventDefault();
       const raw = document.getElementById('blockedWordInput').value;
-      raw.split(',').map(w => w.trim().toLowerCase()).filter(Boolean).forEach(w => {
-        if (!blockedWords.includes(w)) blockedWords.push(w);
-      });
+      raw.split(',').map(w => w.trim().toLowerCase()).filter(Boolean).forEach(w => { if (!blockedWords.includes(w)) blockedWords.push(w); });
       document.getElementById('blockedWordInput').value = '';
-      addLog('OWNER', 'MODERATION', 'ADD_BLOCKED_WORD', raw);
-      renderBlockedWords();
+      addLog('OWNER', 'MODERATION', 'ADD_BLOCKED_WORD', raw); renderBlockedWords();
     }
-
-    function removeBlockedWord(w) {
-      blockedWords = blockedWords.filter(x => x !== w);
-      persist();
-      renderBlockedWords();
-    }
-
+    function removeBlockedWord(w) { blockedWords = blockedWords.filter(x => x !== w); persist(); renderBlockedWords(); }
     function renderBlockedWords() {
       const box = document.getElementById('blockedWordsList');
       box.innerHTML = blockedWords.length
-        ? blockedWords.map(w => `<span class="word-tag">${escapeHtml(w)} <button onclick="removeBlockedWord('${escapeHtml(w)}')" style="color:#fda4af;font-weight:700;">✕</button></span>`).join('')
-        : `<span style="font-size:12.5px;color:var(--text-muted);">No blocked keywords configured.</span>`;
+        ? blockedWords.map(w => '<span class="word-tag">' + escapeHtml(w) + ' <button onclick="removeBlockedWord(\'' + escapeHtml(w) + '\')" style="color:#fda4af;font-weight:700;">✕</button></span>').join('')
+        : '<span style="font-size:12.5px;color:var(--text-muted);">No blocked keywords configured.</span>';
     }
 
-    /* ---- Login Audit & Activity Feed ---- */
     function setAuditView(view) {
       currentAuditView = view;
       document.getElementById('auditBtnLogin').classList.toggle('active', view === 'login');
       document.getElementById('auditBtnAll').classList.toggle('active', view === 'all');
       renderAuditTable();
     }
-
     function getFilteredLogs() {
       const q = document.getElementById('logSearchInput').value.trim().toLowerCase();
       return logs.filter(l => {
         if (currentAuditView === 'login' && !LOGIN_EVENTS.has(l.action)) return false;
-        if (q && !`${l.actor} ${l.target} ${l.action} ${l.detail}`.toLowerCase().includes(q)) return false;
+        if (q && !(l.actor + ' ' + l.target + ' ' + l.action + ' ' + l.detail).toLowerCase().includes(q)) return false;
         return true;
       });
     }
-
     function renderAuditTable() {
-      const list = getFilteredLogs();
-      const tb = document.getElementById('adminAuditTable');
-      if (!list.length) { tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No logs found.</td></tr>`; return; }
-      tb.innerHTML = list.map(l => `
-        <tr>
-          <td style="white-space:nowrap;font-size:11px;color:var(--text-muted);">${escapeHtml(l.time)}</td>
-          <td style="font-family:monospace;">${escapeHtml(l.actor)}</td>
-          <td style="font-family:monospace;">${escapeHtml(l.target)}</td>
-          <td><span class="badge ${l.action.includes('FAIL') || l.action.includes('BLOCK') ? 'badge-off' : 'badge-info'}">${escapeHtml(l.action)}</span></td>
-          <td>${escapeHtml(l.detail)}</td>
-        </tr>`).join('');
+      const list = getFilteredLogs(); const tb = document.getElementById('adminAuditTable');
+      if (!list.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No logs found.</td></tr>'; return; }
+      tb.innerHTML = list.map(l =>
+        '<tr><td style="white-space:nowrap;font-size:11px;color:var(--text-muted);">' + escapeHtml(l.time) + '</td><td style="font-family:monospace;">' + escapeHtml(l.actor) + '</td><td style="font-family:monospace;">' + escapeHtml(l.target) + '</td><td><span class="badge ' + (l.action.includes('FAIL') || l.action.includes('BLOCK') ? 'badge-off' : 'badge-info') + '">' + escapeHtml(l.action) + '</span></td><td>' + escapeHtml(l.detail) + '</td></tr>'
+      ).join('');
     }
-
     function exportLogs(fmt) {
       const list = getFilteredLogs();
       const content = fmt === 'json'
         ? JSON.stringify(list, null, 2)
-        : 'Time,Actor,Target,Event,Detail\n' + list.map(l => `"${l.time}","${l.actor}","${l.target}","${l.action}","${String(l.detail).replace(/"/g,'""')}"`).join('\n');
+        : 'Time,Actor,Target,Event,Detail\n' + list.map(l => '"' + l.time + '","' + l.actor + '","' + l.target + '","' + l.action + '","' + String(l.detail).replace(/"/g, '""') + '"').join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([content], { type: fmt === 'json' ? 'application/json' : 'text/csv' }));
-      a.download = `v-chat-${currentAuditView}-logs.${fmt}`;
-      a.click();
+      a.download = 'v-chat-' + currentAuditView + '-logs.' + fmt; a.click();
     }
 
-    /* ---- Settings, Recovery & Backup ---- */
     function toggleMaintenance(val) {
-      adminCfg.maintenance = val;
-      markAdminDirty();
+      adminCfg.maintenance = val; markAdminDirty();
       toast(val ? 'Maintenance Mode staged (ON) — click Save & Apply' : 'Maintenance Mode staged (OFF) — click Save & Apply');
     }
-
     function toggleAllowCustomize(val) {
-      adminCfg.allowCustomize = val;
-      markAdminDirty();
+      adminCfg.allowCustomize = val; markAdminDirty();
       toast(val ? 'Customization unlock staged — click Save & Apply' : 'Customization lock staged — click Save & Apply');
     }
-
     function changeAdminPasscode(e) {
       e.preventDefault();
       const curr = document.getElementById('adminCurrPass').value.trim();
       const np = document.getElementById('adminNewPass').value.trim();
       if (curr !== adminCfg.passcode) { toast('Current passcode is incorrect'); return; }
       if (np.length < 4) { toast('Minimum 4 characters required'); return; }
-      adminCfg.passcode = np;
-      persist();
+      adminCfg.passcode = np; persist();
       addLog('OWNER', 'SECURITY', 'PASSCODE_CHANGED', 'Owner passcode updated');
-      e.target.reset();
-      toast('Owner passcode updated');
+      e.target.reset(); toast('Owner passcode updated');
     }
-
     function updateRecoveryEmail() {
-      const em = document.getElementById('adminRecEmailInput').value.trim();
-      if (!em) return;
-      adminCfg.recoveryEmail = em;
-      persist();
-      addLog('OWNER', 'SECURITY', 'RECOVERY_EMAIL', 'Updated recovery email');
-      toast('Recovery email saved');
+      const em = document.getElementById('adminRecEmailInput').value.trim(); if (!em) return;
+      adminCfg.recoveryEmail = em; persist();
+      addLog('OWNER', 'SECURITY', 'RECOVERY_EMAIL', 'Updated recovery email'); toast('Recovery email saved');
     }
-
     function regenerateRecoveryCode() {
-      adminCfg.recoveryCode = genRecoveryCode();
-      persist();
+      adminCfg.recoveryCode = genRecoveryCode(); persist();
       document.getElementById('adminRecCodeDisplay').textContent = adminCfg.recoveryCode;
       addLog('OWNER', 'SECURITY', 'RECOVERY_CODE', 'Regenerated backup recovery code');
       toast('New backup recovery code generated');
     }
-
     function downloadFullBackup() {
-      const snapshot = {
-        version: 'vchat_v7',
-        exportedAt: new Date().toISOString(),
-        adminCfg, users, invites, messages, announcements, blockedWords, logs, allPrefs, brandLogo
-      };
+      const snapshot = { version: 'vchat_v7', exportedAt: new Date().toISOString(), adminCfg, users, invites, messages, announcements, blockedWords, logs, allPrefs, brandLogo };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' }));
-      a.download = `v-chat-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      toast('Full backup downloaded');
+      a.download = 'v-chat-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click(); toast('Full backup downloaded');
     }
-
     function restoreFullBackup(e) {
       const file = e.target.files[0]; if (!file) return;
       const r = new FileReader();
@@ -3763,162 +2757,101 @@
             if (Array.isArray(data.logs)) logs = data.logs;
             if (data.allPrefs) allPrefs = data.allPrefs;
             brandLogo = data.brandLogo || '';
-            persist();
-            applyBrandLogo();
-            applyTheme();
-            renderAdminAll();
-            toast('Backup restored successfully');
+            persist(); applyBrandLogo(); applyTheme(); renderAdminAll(); toast('Backup restored successfully');
           });
         } catch { toast('Invalid backup JSON file'); }
       };
-      r.readAsText(file);
-      e.target.value = '';
+      r.readAsText(file); e.target.value = '';
     }
-
     function clearAdminLogs() {
       openConfirmModal('Clear Logs', 'Delete all activity and audit logs?', () => {
         logs = []; persist(); renderAdminAll(); toast('Logs cleared');
       });
     }
-
     function applyAllAdminChanges() {
-      persist();
-      captureAdminSnapshot();
-      applyBrandLogo();
-      updateMaintenanceUI();
-      if (currentUser) {
-        applyTheme();
-        updateInviteBadges();
-        renderChatList();
-        if (activePeerId) renderMessages();
-      }
-      renderAdminAll();
-      addLog('OWNER', 'SYSTEM', 'APPLY_CHANGES', 'Saved and applied all admin changes');
+      persist(); captureAdminSnapshot(); applyBrandLogo(); updateMaintenanceUI();
+      if (currentUser) { applyTheme(); updateInviteBadges(); renderChatList(); if (activePeerId) renderMessages(); }
+      renderAdminAll(); addLog('OWNER', 'SYSTEM', 'APPLY_CHANGES', 'Saved and applied all admin changes');
       toast('All Admin changes saved & applied!');
     }
-
     function confirmWipeAll() {
       openConfirmModal('Wipe All Data', 'Permanently delete ALL users, chats, invites, logs, and settings?', () => {
         [K_ADMIN, K_USERS, K_INVITES, K_MSGS, K_ANN, K_BLOCKED, K_LOGS, K_PREFS, K_LOGO, K_SESSIONS].forEach(k => localStorage.removeItem(k));
+        if (vchatDoc) vchatDoc.delete().catch(() => {});
         location.reload();
       });
     }
 
     /* =====================================================================
-       INIT & CROSS-TAB REAL-TIME SYNC
+       INIT
        ===================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
-      applyTheme();
-      applyBrandLogo();
-      updateMaintenanceUI();
-
+      applyTheme(); applyBrandLogo(); updateMaintenanceUI();
       document.getElementById('loginLogoBtn').addEventListener('click', handleSecretLogoClick);
       document.getElementById('sidebarLogoBtn').addEventListener('click', handleSecretLogoClick);
       document.getElementById('emptyStateLogo').addEventListener('click', handleSecretLogoClick);
 
       window.addEventListener('keydown', e => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
-          e.preventDefault();
-          openOwnerModal();
-          return;
-        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); openOwnerModal(); return; }
         if (e.key === 'Escape' && currentUser && activePeerId) {
-          const anyOverlayOpen = ['inviteModal', 'ownerAuthModal', 'customizerDrawer', 'adminOverlay', 'confirmModal']
-            .some(id => !document.getElementById(id).classList.contains('hidden'));
-          if (!anyOverlayOpen) {
-            e.preventDefault();
-            closeActiveChat();
-          }
+          const anyOpen = ['inviteModal', 'ownerAuthModal', 'customizerDrawer', 'adminOverlay', 'confirmModal'].some(id => !document.getElementById(id).classList.contains('hidden'));
+          if (!anyOpen) { e.preventDefault(); closeActiveChat(); }
         }
       });
 
       window.addEventListener('storage', e => {
         if (!e.key || !e.key.startsWith('vchat_v7_')) return;
-        adminCfg      = loadJSON(K_ADMIN, { ...DEFAULT_ADMIN });
-        users         = loadJSON(K_USERS, []);
-        invites       = loadJSON(K_INVITES, []);
-        messages      = loadJSON(K_MSGS, []);
-        announcements = loadJSON(K_ANN, []);
-        blockedWords  = loadJSON(K_BLOCKED, []);
-        logs          = loadJSON(K_LOGS, []);
-        allPrefs      = loadJSON(K_PREFS, {});
-        sessions      = loadJSON(K_SESSIONS, {});
-        brandLogo     = localStorage.getItem(K_LOGO) || '';
-        applyBrandLogo();
-        updateMaintenanceUI();
+        adminCfg = loadJSON(K_ADMIN, { ...DEFAULT_ADMIN });
+        users = loadJSON(K_USERS, []); invites = loadJSON(K_INVITES, []);
+        messages = loadJSON(K_MSGS, []); announcements = loadJSON(K_ANN, []);
+        blockedWords = loadJSON(K_BLOCKED, []); logs = loadJSON(K_LOGS, []);
+        allPrefs = loadJSON(K_PREFS, {}); sessions = loadJSON(K_SESSIONS, {});
+        brandLogo = localStorage.getItem(K_LOGO) || '';
+        applyBrandLogo(); updateMaintenanceUI();
         if (currentUser && enforceActiveSession()) {
-          updateInviteBadges();
-          renderChatList();
+          updateInviteBadges(); renderChatList();
           if (activePeerId) renderMessages();
           if (!document.getElementById('inviteModal').classList.contains('hidden')) renderInviteLists();
         }
-        if (!document.getElementById('adminOverlay').classList.contains('hidden')) {
-          renderAdminAll();
-        }
+        if (!document.getElementById('adminOverlay').classList.contains('hidden')) renderAdminAll();
       });
 
-      window.addEventListener('resize', () => {
-        if (activePeerId) updateHeaderTicker();
-      });
-
+      window.addEventListener('resize', () => { if (activePeerId) updateHeaderTicker(); });
       if (window.location.hash === '#admin') openOwnerModal();
-
-      // Start Firebase Firestore real-time listener
       startFirestoreListener();
 
-      // Interactive Mouse-Movement Glowing Effects
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       const glowEl = document.getElementById('cursorGlow');
       const welcomeHalo = document.querySelector('.welcome-logo-glow');
-
       if (!prefersReduced && isFinePointer && glowEl) {
-        let targetX = -999, targetY = -999;
-        let currentX = -999, currentY = -999;
-        let rafId = null;
-
+        let tx = -999, ty = -999, cx = -999, cy = -999, rafId = null;
         function animateGlow() {
-          currentX += (targetX - currentX) * 0.14;
-          currentY += (targetY - currentY) * 0.14;
-          glowEl.style.transform = `translate3d(${currentX - 260}px, ${currentY - 260}px, 0)`;
-          if (Math.abs(targetX - currentX) > 0.3 || Math.abs(targetY - currentY) > 0.3) {
-            rafId = requestAnimationFrame(animateGlow);
-          } else {
-            rafId = null;
-          }
+          cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14;
+          glowEl.style.transform = 'translate3d(' + (cx - 260) + 'px, ' + (cy - 260) + 'px, 0)';
+          if (Math.abs(tx - cx) > 0.3 || Math.abs(ty - cy) > 0.3) rafId = requestAnimationFrame(animateGlow);
+          else rafId = null;
         }
-
         window.addEventListener('mousemove', e => {
-          targetX = e.clientX;
-          targetY = e.clientY;
-          glowEl.classList.add('active');
+          tx = e.clientX; ty = e.clientY; glowEl.classList.add('active');
           if (!rafId) rafId = requestAnimationFrame(animateGlow);
-
-          // Update cursor-tracking glow coordinates on hovered glass elements
           const tracked = e.target.closest('.glow-track, .chat-item, .btn-primary, .btn-ghost');
           if (tracked) {
             const rect = tracked.getBoundingClientRect();
-            tracked.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-            tracked.style.setProperty('--my', `${e.clientY - rect.top}px`);
+            tracked.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+            tracked.style.setProperty('--my', (e.clientY - rect.top) + 'px');
           }
-
-          // Subtle reactive shift on the Welcome Screen circular Brand Logo halo
           if (welcomeHalo && !document.getElementById('chatEmpty').classList.contains('hidden')) {
             const wRect = welcomeHalo.parentElement.getBoundingClientRect();
-            const dx = (e.clientX - (wRect.left + wRect.width / 2)) / 22;
-            const dy = (e.clientY - (wRect.top + wRect.height / 2)) / 22;
-            const clamp = v => Math.max(-18, Math.min(18, v));
-            welcomeHalo.style.setProperty('--halo-x', `${clamp(dx)}px`);
-            welcomeHalo.style.setProperty('--halo-y', `${clamp(dy)}px`);
+            const dx = Math.max(-18, Math.min(18, (e.clientX - (wRect.left + wRect.width / 2)) / 22));
+            const dy = Math.max(-18, Math.min(18, (e.clientY - (wRect.top + wRect.height / 2)) / 22));
+            welcomeHalo.style.setProperty('--halo-x', dx + 'px');
+            welcomeHalo.style.setProperty('--halo-y', dy + 'px');
           }
         }, { passive: true });
-
         document.addEventListener('mouseleave', () => {
           glowEl.classList.remove('active');
-          if (welcomeHalo) {
-            welcomeHalo.style.setProperty('--halo-x', '0px');
-            welcomeHalo.style.setProperty('--halo-y', '0px');
-          }
+          if (welcomeHalo) { welcomeHalo.style.setProperty('--halo-x', '0px'); welcomeHalo.style.setProperty('--halo-y', '0px'); }
         });
       }
     });
